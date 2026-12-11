@@ -60,7 +60,7 @@ See our Contributing Guide for more details.
 
 ### 📝 License
 
-This project is licensed under AGPL v3. See [LICENSE](https://github.com/KaanAydinli/LogicDrawer?tab=License-1-ov-file) for details.
+This project is licensed under the Apache License 2.0. See [LICENSE](https://github.com/KaanAydinli/LogicDrawer?tab=License-1-ov-file) for details.
 
 ### 🙏 Acknowledgments
 
