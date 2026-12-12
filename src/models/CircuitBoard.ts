@@ -74,7 +74,19 @@ export class CircuitBoard {
 
   public clipboard: string | null = null;
 
-  constructor(canvas: HTMLCanvasElement, minimap: HTMLCanvasElement) {
+  /**
+   * Embedded boards (the landing page demo) only simulate and let people drag parts and use
+   * inputs: no keyboard shortcuts, no right-click or double-click editing, and no touch capture,
+   * so the page still scrolls on phones.
+   */
+  private readonly embedded: boolean;
+
+  constructor(
+    canvas: HTMLCanvasElement,
+    minimap: HTMLCanvasElement | null,
+    options: { embedded?: boolean } = {}
+  ) {
+    this.embedded = options.embedded ?? false;
     this.components = [];
     this.wires = [];
     this.canvas = canvas;
@@ -85,7 +97,7 @@ export class CircuitBoard {
     this.dragOffset = { x: 0, y: 0 };
     this.currentWire = null;
     this.grid = true;
-    this.minimap = minimap || null;
+    this.minimap = minimap as HTMLCanvasElement;
 
     this.selectedComponents = [];
     this.truthTableManager = new TruthTableManager(this);
@@ -351,8 +363,10 @@ export class CircuitBoard {
     this.canvas.addEventListener("mouseup", this.handleMouseUp.bind(this));
     window.addEventListener("mouseup", () => this.finishButtonGesture());
     window.addEventListener("blur", () => this.cancelButtonGesture());
-    this.canvas.addEventListener("dblclick", this.handleDoubleClick.bind(this));
     this.canvas.addEventListener("click", this.handleClick.bind(this));
+    if (this.embedded) return;
+
+    this.canvas.addEventListener("dblclick", this.handleDoubleClick.bind(this));
     this.canvas.addEventListener("contextmenu", this.handleContextMenu.bind(this));
 
     // Add touch event handlers
@@ -1584,6 +1598,18 @@ export class CircuitBoard {
       });
     }
 
+    this.draw();
+  }
+
+  /** Scale and center the view so the whole circuit fits, leaving `padding` CSS px around it. */
+  public fitToContent(padding = 32, maxScale = 1.4): void {
+    if (this.components.length === 0) return;
+    const { bounds, width, height } = this.calculateCircuitBounds();
+    const availableWidth = Math.max(1, this.viewWidth - padding * 2);
+    const availableHeight = Math.max(1, this.viewHeight - padding * 2);
+    this.scale = Math.min(availableWidth / width, availableHeight / height, maxScale);
+    this.offsetX = (this.viewWidth - width * this.scale) / 2 - bounds.left * this.scale;
+    this.offsetY = (this.viewHeight - height * this.scale) / 2 - bounds.top * this.scale;
     this.draw();
   }
 

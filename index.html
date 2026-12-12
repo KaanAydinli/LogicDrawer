@@ -104,11 +104,10 @@
             </div>
           </div>
 
-          <a href="/logic/" class="product-shot" aria-label="Open the editor">
-            <video autoplay muted loop playsinline preload="metadata" aria-hidden="true">
-              <source src="/assets/logicdrawer.webm" type="video/webm" />
-            </video>
-          </a>
+          <div class="product-shot demo">
+            <canvas id="demo-canvas" aria-label="Live 4-bit counter simulation"></canvas>
+            <span class="demo-hint">Live · drag the parts</span>
+          </div>
         </div>
       </section>
 
@@ -311,5 +310,6 @@
       </div>
     </footer>
     <script type="module" src="/site.js"></script>
+    <script type="module" src="/src/landing/demo.ts"></script>
   </body>
 </html>
