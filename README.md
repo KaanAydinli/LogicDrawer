@@ -1,71 +1,52 @@
-# LogicDrawer - Interactive Digital Logic Circuit Designer
+# LogicDrawer
 
-![LogicDrawer Logo](public/images/LogicDrawerImg.png)
+![A 4-bit up counter in the LogicDrawer editor](public/images/LogicDrawerImg.png)
 
-[![Version](https://img.shields.io/badge/version-1.1.0-darkgreen.svg)](package.json)
-[![Website](https://img.shields.io/badge/website-online-brightgreen.svg)](https://logicdrawer.app/)
-[![Node.js](https://img.shields.io/badge/Node.js-16+-blue.svg)](https://nodejs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.6+-blue.svg)](https://www.typescriptlang.org/)
+Design and simulate digital logic circuits in the browser. Try it at [logicdrawer.app](https://logicdrawer.app/).
 
-LogicDrawer is an interactive, web-based digital logic circuit designer and simulator.  
-Perfect for students, educators, and engineers looking to design, simulate, and analyze digital circuits with ease.
+## Features
 
----
+- Drag-and-drop canvas with live simulation and multi-bit wires
+- Gates, multiplexers, adders, subtractors, decoders, D latches and flip-flops, clocks, switches, buttons and displays
+- Truth tables and Karnaugh maps generated from the circuit
+- Verilog import, JSON save and load, PNG screenshots
+- AI assistant (Claude) that builds and explains circuits from a description
+- Detection of hand-drawn circuits from a photo (YOLO)
+- Accounts for saving and sharing circuits
 
-## 🚀 Quick Features
+## Run locally
 
-- **Interactive Canvas**: Drag-and-drop circuit design with real-time simulation
-- **AI-Powered Tools**: Generate circuits from sketches or natural language descriptions
-- **Comprehensive Components**: Logic gates, adders, flip-flops, multiplexers, displays, and more
-- **Analysis Tools**: Truth tables, Karnaugh maps, and signal flow visualization
-- **Import/Export**: Verilog, JSON, PNG
-- **Web-Based & Responsive**: Works on all modern devices
-
-> For a full list of features, see our [Wiki](https://github.com/KaanAydinli/LogicDrawer/wiki).
-
----
-
-## 🎯 Getting Started
-
-### Prerequisites
-
-- Node.js 16+ and npm
-- Modern web browser
-- (Optional) Python 3.8+ for AI features
-
-### Installation
+Needs Node.js 20+ and MongoDB. Hand-drawn circuit detection also needs Python 3.
 
 ```bash
 git clone https://github.com/KaanAydinli/LogicDrawer.git
 cd LogicDrawer
 npm install
-cd server && npm install && cd ..
-cp .env.example server/.env # Edit .env as needed
-npm run dev:all   # Start frontend + backend
-Open your browser at: http://localhost:4000
+(cd server && npm install)
+cp .env.example server/.env   # set MONGODB_URI, ANTHROPIC_API_KEY, JWT_SECRET
+npm run dev:all               # frontend on :4000, backend on :3000
 ```
 
-For detailed setup instructions and production deployment, see Wiki:
+For detection, set up the Python environment once:
 
-### 🤝 Contributing
+```bash
+cd server
+python3 -m venv venv
+venv/bin/pip install -r requirements.txt
+```
 
-We welcome contributions!
+The AI assistant uses Claude Haiku 5.5 by default; set `CLAUDE_MODEL` in `server/.env` to use another model.
 
-- Fork the repository
-- Create a feature branch
-- Make your changes and add tests if applicable
-- Submit a Pull Request
+## Project layout
 
-See our Contributing Guide for more details.
+| Path         | Contents                                              |
+| ------------ | ----------------------------------------------------- |
+| `src/`       | Editor: canvas, components, simulation, AI agent loop |
+| `server/`    | Express API, MongoDB models, Claude routes, detection |
+| `index.html` | Landing page (`compare/` and `stats/` share its CSS)  |
+| `logic/`     | Editor page                                           |
+| `tests/`     | Vitest tests                                          |
 
-### 📝 License
+## License
 
-This project is licensed under the Apache License 2.0. See [LICENSE](https://github.com/KaanAydinli/LogicDrawer?tab=License-1-ov-file) for details.
-
-### 🙏 Acknowledgments
-
-- Built with modern web technologies: TypeScript, Vite, Node.js, MongoDB
-- Inspired by traditional circuit design tools
-- Designed for education, accessibility, and community-driven development
-
-#### ⭐ Star this repository if you find it useful!
+Apache License 2.0. See [LICENSE](LICENSE).

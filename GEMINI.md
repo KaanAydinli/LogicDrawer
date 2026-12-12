@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-LogicDrawer is a web-based interactive digital logic circuit designer and simulator with advanced AI-powered features. **Version 1.1.0** (actively developed).
+LogicDrawer is a web-based interactive digital logic circuit designer and simulator with advanced AI-powered features. **Version 1.2.0** (actively developed).
 
 **Core Components**:
 
