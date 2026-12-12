@@ -10,7 +10,7 @@ Design and simulate digital logic circuits in the browser.
 - Gates, multiplexers, adders, subtractors, decoders, D latches and flip-flops, clocks, switches, buttons and displays
 - Truth tables and Karnaugh maps generated from the circuit
 - Verilog import, JSON save and load, PNG screenshots
-- AI assistant (Claude) that builds and explains circuits from a description
+- AI assistant that builds and explains circuits from a description
 - Detection of hand-drawn circuits from a photo (YOLO)
 - Accounts for saving and sharing circuits
 
@@ -35,14 +35,12 @@ python3 -m venv venv
 venv/bin/pip install -r requirements.txt
 ```
 
-The AI assistant uses Claude Haiku 5.5 by default; set `CLAUDE_MODEL` in `server/.env` to use another model.
-
 ## Project layout
 
 | Path         | Contents                                              |
 | ------------ | ----------------------------------------------------- |
 | `src/`       | Editor: canvas, components, simulation, AI agent loop |
-| `server/`    | Express API, MongoDB models, Claude routes, detection |
+| `server/`    | Express API, MongoDB models, AI routes, detection     |
 | `index.html` | Landing page (`compare/` and `stats/` share its CSS)  |
 | `logic/`     | Editor page                                           |
 | `tests/`     | Vitest tests                                          |
