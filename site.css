@@ -247,30 +247,6 @@ video {
   gap: 10px;
 }
 
-.hero-stats {
-  display: flex;
-  gap: 32px;
-  margin: 36px 0 0;
-  padding: 18px 0 0;
-  border-top: 1px solid var(--line);
-}
-.hero-stats div {
-  display: flex;
-  flex-direction: column;
-}
-.hero-stats dt {
-  order: 2;
-  color: var(--fg-2);
-  font-size: 13px;
-}
-.hero-stats dd {
-  order: 1;
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 22px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
 
 .product-shot {
   overflow: hidden;
@@ -278,22 +254,6 @@ video {
   border-radius: var(--radius-lg);
   background: #1e1e1e;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
-}
-.product-shot-bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 12px;
-  border-bottom: 1px solid var(--line);
-  background: var(--bg-1);
-  color: var(--fg-2);
-  font-family: var(--font-mono);
-  font-size: 11px;
-}
-.product-shot-bar span:first-child {
-  margin-right: 6px;
-  color: var(--fg-1);
 }
 .product-shot video {
   width: 100%;
@@ -670,9 +630,6 @@ a.product-shot {
   .feature-grid,
   .circuit-list {
     grid-template-columns: 1fr;
-  }
-  .hero-stats {
-    gap: 24px;
   }
 }
 

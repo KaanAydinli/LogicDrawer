@@ -49,7 +49,6 @@
           <span>LogicDrawer</span>
         </a>
         <nav class="nav-links" aria-label="Main">
-          <a href="/#features">Features</a>
           <a href="/compare/">Compare</a>
           <a href="/stats/">Stats</a>
           <a href="/#faq">FAQ</a>
@@ -69,7 +68,6 @@
         </button>
       </div>
       <nav class="mobile-tray" id="mobileTray" aria-label="Main">
-        <a href="/#features">Features</a>
         <a href="/compare/">Compare</a>
         <a href="/stats/">Stats</a>
         <a href="/#faq">FAQ</a>
@@ -84,12 +82,9 @@
       <section class="hero" id="top">
         <div class="container hero-grid">
           <div>
-            <p class="kicker">Free · Open source · Runs in the browser</p>
-            <h1>Draw, simulate and analyze digital logic.</h1>
-            <p class="lead">
-              Build and simulate logic circuits in the browser, with truth tables, K-maps, Verilog
-              and an AI assistant.
-            </p>
+            <p class="kicker">Free and open source</p>
+            <h1>Design and simulate digital logic.</h1>
+            <p class="lead">Right in your browser.</p>
             <div class="cta-row">
               <a href="/logic/" class="btn btn-primary">Open the editor</a>
               <a
@@ -107,78 +102,13 @@
                 View source</a
               >
             </div>
-            <dl class="hero-stats">
-              <div>
-                <dt>circuits saved</dt>
-                <dd id="statsCircuits">80+</dd>
-              </div>
-              <div>
-                <dt>components placed</dt>
-                <dd id="statsComponents">1,200+</dd>
-              </div>
-            </dl>
           </div>
 
           <a href="/logic/" class="product-shot" aria-label="Open the editor">
-            <div class="product-shot-bar"><span>4-bit counter</span><span>· live</span></div>
             <video autoplay muted loop playsinline preload="metadata" aria-hidden="true">
               <source src="/assets/logicdrawer.webm" type="video/webm" />
             </video>
           </a>
-        </div>
-      </section>
-
-      <section class="section" id="features">
-        <div class="container">
-          <header class="section-head">
-            <h2>Everything a logic design course needs</h2>
-          </header>
-          <div class="feature-grid">
-            <div class="feature">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4" /></svg>
-              <h3>Live simulation</h3>
-              <p>Signals update as you build.</p>
-            </div>
-            <div class="feature">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 5h16v11H9l-5 4z" />
-                <path d="M8 10h8M8 13h5" />
-              </svg>
-              <h3>Circuits from a description</h3>
-              <p>Describe a circuit; the assistant builds it.</p>
-            </div>
-            <div class="feature">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
-                <circle cx="12" cy="13" r="3.5" />
-              </svg>
-              <h3>Photo to circuit</h3>
-              <p>Turn a hand drawing into a circuit.</p>
-            </div>
-            <div class="feature">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="4" y="4" width="16" height="16" rx="1.5" />
-                <path d="M4 9.5h16M4 14.5h16M9.5 4v16" />
-              </svg>
-              <h3>Truth tables and K-maps</h3>
-              <p>Generate, minimize, rebuild.</p>
-            </div>
-            <div class="feature">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14" />
-              </svg>
-              <h3>Verilog in and out</h3>
-              <p>Import code, export circuits.</p>
-            </div>
-            <div class="feature">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 15V4M7 9l5-5 5 5" />
-                <path d="M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5" />
-              </svg>
-              <h3>Save and share</h3>
-              <p>Publish or share by username.</p>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -438,20 +368,6 @@
         </nav>
       </div>
     </footer>
-
-    <script type="module">
-      import { formatCount } from "/site.js";
-
-      fetch("/api/stats/overview")
-        .then(res => (res.ok ? res.json() : null))
-        .then(data => {
-          if (!data || !data.totalCircuits) return;
-          document.getElementById("statsCircuits").textContent = formatCount(data.totalCircuits);
-          document.getElementById("statsComponents").textContent = formatCount(
-            data.totalComponents
-          );
-        })
-        .catch(() => {});
-    </script>
+    <script type="module" src="/site.js"></script>
   </body>
 </html>
