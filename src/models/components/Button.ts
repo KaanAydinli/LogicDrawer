@@ -38,6 +38,17 @@ export class Button extends Component {
     this.state = value;
   }
 
+  /** The round cap in the middle; only presses on it operate the button, the frame drags it. */
+  isOnCap(point: Point): boolean {
+    const capWidth = this.size.width * 0.7;
+    const capHeight = this.size.height * 0.7;
+    const left = this.position.x + (this.size.width - capWidth) / 2;
+    const top = this.position.y + (this.size.height - capHeight) / 2;
+    return (
+      point.x >= left && point.x <= left + capWidth && point.y >= top && point.y <= top + capHeight
+    );
+  }
+
   onMouseDown(): void {
     this.state = true;
     this.evaluate();

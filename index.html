@@ -41,7 +41,7 @@
   <body>
     <header class="nav" id="nav">
       <div class="container nav-inner">
-        <a href="/?from_app=true" class="brand">
+        <a href="/" class="brand">
           <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
             <rect x="2.75" y="2.75" width="18.5" height="18.5" rx="5" />
             <path d="M6.5 15H8.5V9H11V15H13V9H15.5V15H17.5" />
@@ -56,7 +56,7 @@
           <a href="https://github.com/KaanAydinli/LogicDrawer" target="_blank" rel="noopener"
             >GitHub</a
           >
-          <a href="/logic/" class="btn btn-primary btn-sm" data-open-editor>Open editor</a>
+          <a href="/logic/" class="btn btn-primary btn-sm">Open editor</a>
         </nav>
         <button
           class="burger"
@@ -76,7 +76,7 @@
         <a href="https://github.com/KaanAydinli/LogicDrawer" target="_blank" rel="noopener"
           >GitHub</a
         >
-        <a href="/logic/" data-open-editor>Open editor</a>
+        <a href="/logic/">Open editor</a>
       </nav>
     </header>
 
@@ -92,7 +92,7 @@
               circuits from a description or a photo of a hand drawing.
             </p>
             <div class="cta-row">
-              <a href="/logic/" class="btn btn-primary" data-open-editor>Open the editor</a>
+              <a href="/logic/" class="btn btn-primary">Open the editor</a>
               <a
                 href="https://github.com/KaanAydinli/LogicDrawer"
                 class="btn"
@@ -120,7 +120,7 @@
             </dl>
           </div>
 
-          <a href="/logic/" class="product-shot" data-open-editor aria-label="Open the editor">
+          <a href="/logic/" class="product-shot" aria-label="Open the editor">
             <div class="product-shot-bar"><span>4-bit counter</span><span>· live</span></div>
             <video autoplay muted loop playsinline preload="metadata" aria-hidden="true">
               <source src="/assets/logicdrawer.webm" type="video/webm" />
@@ -133,16 +133,12 @@
         <div class="container">
           <header class="section-head">
             <h2>Everything a logic design course needs</h2>
-            <p>From a first AND gate to counters and state machines, in one editor.</p>
           </header>
           <div class="feature-grid">
             <div class="feature">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4" /></svg>
               <h3>Live simulation</h3>
-              <p>
-                Signals propagate as you edit. Wires show high and low, clocks tick, and switches,
-                buttons and displays respond immediately.
-              </p>
+              <p>Signals update as you build.</p>
             </div>
             <div class="feature">
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -150,10 +146,7 @@
                 <path d="M8 10h8M8 13h5" />
               </svg>
               <h3>Circuits from a description</h3>
-              <p>
-                Ask the assistant for a 4-bit counter or a full adder and it places and wires the
-                components on your canvas.
-              </p>
+              <p>Describe a circuit; the assistant builds it.</p>
             </div>
             <div class="feature">
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -161,10 +154,7 @@
                 <circle cx="12" cy="13" r="3.5" />
               </svg>
               <h3>Photo to circuit</h3>
-              <p>
-                Upload a photo of a hand-drawn gate diagram. A detection model finds the gates and
-                wires and rebuilds them.
-              </p>
+              <p>Turn a hand drawing into a circuit.</p>
             </div>
             <div class="feature">
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -172,20 +162,14 @@
                 <path d="M4 9.5h16M4 14.5h16M9.5 4v16" />
               </svg>
               <h3>Truth tables and K-maps</h3>
-              <p>
-                Generate the truth table of any circuit, group a Karnaugh map, get the minimized
-                expression and build it.
-              </p>
+              <p>Generate, minimize, rebuild.</p>
             </div>
             <div class="feature">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14" />
               </svg>
               <h3>Verilog in and out</h3>
-              <p>
-                Write Verilog and turn it into a circuit, or export a circuit you drew as a Verilog
-                module.
-              </p>
+              <p>Import code, export circuits.</p>
             </div>
             <div class="feature">
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -193,10 +177,7 @@
                 <path d="M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5" />
               </svg>
               <h3>Save and share</h3>
-              <p>
-                Keep circuits in your account, publish them for others, or share one with a
-                classmate by username.
-              </p>
+              <p>Publish or share by username.</p>
             </div>
           </div>
         </div>
@@ -206,7 +187,6 @@
         <div class="container">
           <header class="section-head">
             <h2>Compared with other simulators</h2>
-            <p>How LogicDrawer lines up with the tools most courses use.</p>
           </header>
           <div class="table-wrap">
             <table class="comparison-table">
@@ -342,10 +322,10 @@
         <div class="container">
           <header class="section-head">
             <h2>Community circuits</h2>
-            <p>Published by users. Open the editor and choose Circuits to browse and open them.</p>
+            <p>Browse them under Circuits in the editor.</p>
           </header>
           <div class="circuit-list">
-            <a class="circuit-item" href="/logic/" data-open-editor>
+            <a class="circuit-item" href="/logic/">
               <svg viewBox="0 0 64 60" aria-hidden="true">
                 <path d="M14 10c8 10 8 30 0 40 18 0 32-6 40-20-8-14-22-20-40-20z" />
                 <path d="M6 10c8 10 8 30 0 40" />
@@ -353,14 +333,14 @@
               </svg>
               <div><strong>8-bit ALU</strong><span>by IBRAHIM</span></div>
             </a>
-            <a class="circuit-item" href="/logic/" data-open-editor>
+            <a class="circuit-item" href="/logic/">
               <svg viewBox="0 0 64 60" aria-hidden="true">
                 <path d="M10 10h22a20 20 0 0 1 0 40H10z" />
                 <path d="M2 20h8M2 40h8M52 30h12" />
               </svg>
               <div><strong>4-bit up/down counter</strong><span>by Kaan</span></div>
             </a>
-            <a class="circuit-item" href="/logic/" data-open-editor>
+            <a class="circuit-item" href="/logic/">
               <svg viewBox="0 0 64 60" aria-hidden="true">
                 <path d="M14 10c8 10 8 30 0 40 18 0 32-6 40-20-8-14-22-20-40-20z" />
                 <path d="M6 10c8 10 8 30 0 40" />
@@ -368,7 +348,7 @@
               </svg>
               <div><strong>Full adder and full subtractor</strong><span>by circuitry</span></div>
             </a>
-            <a class="circuit-item" href="/logic/" data-open-editor>
+            <a class="circuit-item" href="/logic/">
               <svg viewBox="0 0 64 60" aria-hidden="true">
                 <path d="M6 10c8 10 8 30 0 40 18 0 30-6 40-20C36 16 24 10 6 10z" />
                 <circle cx="50" cy="30" r="4" />
@@ -376,7 +356,7 @@
               </svg>
               <div><strong>SR latch</strong><span>by Alex5</span></div>
             </a>
-            <a class="circuit-item" href="/logic/" data-open-editor>
+            <a class="circuit-item" href="/logic/">
               <svg viewBox="0 0 64 60" aria-hidden="true">
                 <path d="M8 10h20a20 20 0 0 1 0 40H8z" />
                 <circle cx="52" cy="30" r="4" />
@@ -384,7 +364,7 @@
               </svg>
               <div><strong>Comparator</strong><span>by tinker</span></div>
             </a>
-            <a class="circuit-item" href="/logic/" data-open-editor>
+            <a class="circuit-item" href="/logic/">
               <svg viewBox="0 0 64 60" aria-hidden="true">
                 <path d="M10 10v40l36-20z" />
                 <circle cx="50" cy="30" r="4" />
@@ -473,7 +453,7 @@
       <div class="container">
         <span>© <span data-year></span> LogicDrawer · Apache-2.0</span>
         <nav aria-label="Footer">
-          <a href="/logic/" data-open-editor>Editor</a>
+          <a href="/logic/">Editor</a>
           <a href="/compare/">Compare</a>
           <a href="/stats/">Stats</a>
           <a href="https://github.com/KaanAydinli/LogicDrawer" target="_blank" rel="noopener"
@@ -488,18 +468,6 @@
 
     <script type="module">
       import { formatCount } from "/site.js";
-
-      // Returning visitors go straight to the editor; links from the editor (?from_app) do not.
-      const params = new URLSearchParams(window.location.search);
-      if (params.has("from_app")) {
-        window.history.replaceState({}, document.title, window.location.pathname);
-      } else if (localStorage.getItem("hasVisitedLogicDrawer")) {
-        window.location.replace("/logic/");
-      }
-
-      document.querySelectorAll("[data-open-editor]").forEach(link => {
-        link.addEventListener("click", () => localStorage.setItem("hasVisitedLogicDrawer", "true"));
-      });
 
       fetch("/api/stats/overview")
         .then(res => (res.ok ? res.json() : null))

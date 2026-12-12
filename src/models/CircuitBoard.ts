@@ -349,6 +349,8 @@ export class CircuitBoard {
     this.canvas.addEventListener("mousedown", this.handleMouseDown.bind(this));
     this.canvas.addEventListener("mousemove", this.handleMouseMove.bind(this));
     this.canvas.addEventListener("mouseup", this.handleMouseUp.bind(this));
+    window.addEventListener("mouseup", () => this.finishButtonGesture());
+    window.addEventListener("blur", () => this.cancelButtonGesture());
     this.canvas.addEventListener("dblclick", this.handleDoubleClick.bind(this));
     this.canvas.addEventListener("click", this.handleClick.bind(this));
     this.canvas.addEventListener("contextmenu", this.handleContextMenu.bind(this));
@@ -361,6 +363,91 @@ export class CircuitBoard {
     // Add keyboard event listeners
     window.addEventListener("keydown", this.handleKeyDown.bind(this));
     window.addEventListener("keyup", this.handleKeyUp.bind(this));
+  }
+
+  /**
+   * A press on a push button's cap. The button is not pressed right away: holding still (or
+   * releasing) presses it, while moving past BUTTON_DRAG_THRESHOLD turns the gesture into a drag
+   * of the button without operating it. Releasing anywhere ends the press.
+   */
+  private buttonGesture: {
+    button: Button;
+    startClient: Point;
+    startWorld: Point;
+    pressed: boolean;
+    timer: number | null;
+  } | null = null;
+  private static readonly BUTTON_DRAG_THRESHOLD = 5;
+  private static readonly BUTTON_PRESS_DELAY_MS = 120;
+  private static readonly BUTTON_CLICK_PULSE_MS = 120;
+
+  private beginButtonGesture(button: Button, event: MouseEvent, worldPos: Point): void {
+    this.cancelButtonGesture();
+    const gesture = {
+      button,
+      startClient: { x: event.clientX, y: event.clientY },
+      startWorld: { ...worldPos },
+      pressed: false,
+      timer: null as number | null,
+    };
+    gesture.timer = window.setTimeout(() => {
+      gesture.timer = null;
+      if (this.buttonGesture === gesture) this.setButtonPressed(gesture.button, true);
+      gesture.pressed = true;
+    }, CircuitBoard.BUTTON_PRESS_DELAY_MS);
+    this.buttonGesture = gesture;
+  }
+
+  private setButtonPressed(button: Button, pressed: boolean): void {
+    if (pressed) button.onMouseDown();
+    else button.onMouseUp();
+    this.simulate();
+    this.draw();
+  }
+
+  /** Ends the gesture; a quick click that never reached the press delay still sends a pulse. */
+  private finishButtonGesture(): void {
+    const gesture = this.buttonGesture;
+    if (!gesture) return;
+    this.buttonGesture = null;
+    if (gesture.timer !== null) {
+      window.clearTimeout(gesture.timer);
+      this.setButtonPressed(gesture.button, true);
+      window.setTimeout(
+        () => this.setButtonPressed(gesture.button, false),
+        CircuitBoard.BUTTON_CLICK_PULSE_MS
+      );
+    } else if (gesture.pressed) {
+      this.setButtonPressed(gesture.button, false);
+    }
+  }
+
+  /** Drops the gesture without a pulse, releasing the button if it was already pressed. */
+  private cancelButtonGesture(): void {
+    const gesture = this.buttonGesture;
+    if (!gesture) return;
+    this.buttonGesture = null;
+    if (gesture.timer !== null) window.clearTimeout(gesture.timer);
+    if (gesture.pressed) this.setButtonPressed(gesture.button, false);
+  }
+
+  /** The pointer moved too far while holding the cap: drag the button instead of pressing it. */
+  private convertButtonGestureToDrag(): void {
+    const gesture = this.buttonGesture;
+    if (!gesture) return;
+    this.cancelButtonGesture();
+
+    const button = gesture.button;
+    this.selectedComponents.forEach(c => (c.selected = false));
+    this.selectedComponent = button;
+    button.selected = true;
+    this.selectedComponents = [button];
+    this.updatePropertiesPanel();
+
+    this.draggedComponent = button;
+    this.dragOffset = { ...gesture.startWorld };
+    this.dragStartPositions.clear();
+    this.dragStartPositions.set(button.id, { ...button.position });
   }
 
   // Touch gesture state tracking
@@ -555,17 +642,9 @@ export class CircuitBoard {
       this.draw();
     }
 
-    for (const component of this.components) {
-      if (component.type === "button") {
-        if (
-          component.containsPoint(this.getTransformedMousePosition(touch.clientX, touch.clientY))
-        ) {
-          (component as any).onMouseUp();
-          this.simulate();
-          this.draw();
-          return;
-        }
-      }
+    if (this.buttonGesture) {
+      this.finishButtonGesture();
+      return;
     }
     // Reset touch state
     this.touchState.touchCount = 0;
@@ -2111,13 +2190,9 @@ export class CircuitBoard {
     }
 
     for (const component of this.components) {
-      if (component.type === "button") {
-        if (component.containsPoint(mousePos)) {
-          (component as any).onMouseDown();
-          this.simulate();
-          this.draw();
-          return;
-        }
+      if (component instanceof Button && component.isOnCap(mousePos)) {
+        this.beginButtonGesture(component, event, mousePos);
+        return;
       }
     }
 
@@ -2260,6 +2335,15 @@ export class CircuitBoard {
   private handleMouseMove(event: MouseEvent): void {
     const mousePos = this.getMousePosition(event);
 
+    if (this.buttonGesture) {
+      const moved = Math.hypot(
+        event.clientX - this.buttonGesture.startClient.x,
+        event.clientY - this.buttonGesture.startClient.y
+      );
+      if (moved <= CircuitBoard.BUTTON_DRAG_THRESHOLD) return;
+      this.convertButtonGestureToDrag();
+    }
+
     // ── Wire control point dragging ──
     if (this.draggingWire && this.draggingCPIndex !== null) {
       this.draggingWire.moveControlPoint(this.draggingCPIndex, mousePos);
@@ -2350,6 +2434,11 @@ export class CircuitBoard {
   private handleMouseUp(event: MouseEvent): void {
     const mousePos = this.getMousePosition(event);
 
+    if (this.buttonGesture) {
+      this.finishButtonGesture();
+      return;
+    }
+
     // ── End wire control point drag ──
     if (this.draggingWire && this.draggingCPIndex !== null) {
       this.draggingWire.isDraggingControlPoint = false;
@@ -2435,18 +2524,6 @@ export class CircuitBoard {
 
       this.currentWire = null;
       this.draw();
-    }
-
-    for (const component of this.components) {
-      if (component.type === "button") {
-        if (component.containsPoint(mousePos)) {
-          (component as any).onMouseUp();
-          ActionHistory.saveState(this.exportCircuit());
-          this.simulate();
-          this.draw();
-          return;
-        }
-      }
     }
 
     // Only save positional movements on mouseup if they actually changed position
