@@ -211,13 +211,18 @@ video {
 
 /* ---------------------------------------------------------------- hero */
 
+/* The hero fills the first screen below the header. */
 .hero {
-  padding: 72px 0 88px;
+  display: flex;
+  align-items: center;
+  min-height: calc(100vh - 61px);
+  min-height: calc(100svh - 61px);
+  padding: 48px 0;
 }
 .hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 56px;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 64px;
   align-items: center;
 }
 .kicker {
@@ -229,7 +234,7 @@ video {
 .hero h1,
 .page-head h1 {
   margin: 0 0 18px;
-  font-size: 46px;
+  font-size: 60px;
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.025em;
@@ -241,12 +246,14 @@ video {
   font-size: 17px;
   line-height: 1.6;
 }
+.hero .lead {
+  font-size: 19px;
+}
 .cta-row {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
 }
-
 
 .product-shot {
   overflow: hidden;
@@ -393,47 +400,6 @@ a.product-shot {
 .partial {
   color: var(--fg-2);
   font-family: var(--font-mono);
-}
-
-/* Community circuits */
-.circuit-list {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-}
-.circuit-item {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  color: var(--fg-0);
-  text-decoration: none;
-  transition:
-    border-color 0.12s,
-    background-color 0.12s;
-}
-.circuit-item:hover {
-  border-color: var(--line-strong);
-  background: var(--bg-2);
-}
-.circuit-item svg {
-  flex-shrink: 0;
-  width: 40px;
-  height: 30px;
-  fill: none;
-  stroke: var(--fg-2);
-  stroke-width: 2.4;
-}
-.circuit-item strong {
-  display: block;
-  font-size: 14px;
-  font-weight: 600;
-}
-.circuit-item span {
-  color: var(--fg-2);
-  font-size: 13px;
 }
 
 /* FAQ */
@@ -593,10 +559,9 @@ a.product-shot {
     gap: 40px;
   }
   .hero h1 {
-    font-size: 38px;
+    font-size: 44px;
   }
-  .feature-grid,
-  .circuit-list {
+  .feature-grid {
     grid-template-columns: repeat(2, 1fr);
   }
   .nav-links {
@@ -612,6 +577,7 @@ a.product-shot {
     font-size: 14px;
   }
   .hero {
+    min-height: auto;
     padding: 40px 0 56px;
   }
   .hero h1,
@@ -627,8 +593,7 @@ a.product-shot {
   .section-head h2 {
     font-size: 23px;
   }
-  .feature-grid,
-  .circuit-list {
+  .feature-grid {
     grid-template-columns: 1fr;
   }
 }
