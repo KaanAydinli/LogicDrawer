@@ -1,4 +1,5 @@
 import { Point } from "../Component";
+import { sansFont } from "../../ui/canvasText";
 import { LogicGate } from "../LogicGate";
 
 export class Mux2 extends LogicGate {
@@ -55,7 +56,7 @@ export class Mux2 extends LogicGate {
     ctx.stroke();
 
     ctx.fillStyle = "#cdcfd0";
-    ctx.font = "12px Arial";
+    ctx.font = sansFont(12);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("MUX", x + width / 2, y + height / 2);
@@ -73,7 +74,7 @@ export class Mux2 extends LogicGate {
       ctx.stroke();
 
       ctx.fillStyle = "#cdcfd0";
-      ctx.font = "10px Arial";
+      ctx.font = sansFont(10);
       ctx.textAlign = "center";
       ctx.fillText("S", selectPort.position.x, selectPort.position.y + 15);
     }
@@ -99,7 +100,7 @@ export class Mux2 extends LogicGate {
       ctx.stroke();
 
       ctx.fillStyle = "#cdcfd0";
-      ctx.font = "10px Arial";
+      ctx.font = sansFont(10);
       ctx.textAlign = "left";
       ctx.fillText("0", input0.position.x + 15, input0.position.y);
       ctx.fillText("1", input1.position.x + 15, input1.position.y);
@@ -120,7 +121,7 @@ export class Mux2 extends LogicGate {
 
     if (maxBitWidth > 1) {
       ctx.fillStyle = "#ffffff";
-      ctx.font = "10px Arial";
+      ctx.font = sansFont(10);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(`${maxBitWidth}b`, this.position.x + this.size.width / 2, this.position.y + 5);

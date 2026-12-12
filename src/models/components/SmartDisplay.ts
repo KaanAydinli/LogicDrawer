@@ -1,5 +1,17 @@
 import { Component, Point } from "../Component";
+import { drawCenteredText, monoFont, sansFont } from "../../ui/canvasText";
 import { BitArray, bitsToNumber } from "../MultibitTypes";
+
+const SHORT_LABELS: Record<string, string> = {
+  auto: "AUTO",
+  binary: "BIN",
+  decimal: "DEC",
+  hex: "HEX",
+};
+
+function shortLabel(name: string): string {
+  return SHORT_LABELS[name] ?? name.toUpperCase();
+}
 
 export class SmartDisplay extends Component {
   private bits: BitArray;
@@ -92,60 +104,34 @@ export class SmartDisplay extends Component {
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = "#8f8f8f";
-    ctx.font = "10px Minecraftia";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "top";
-    ctx.fillText(
-      `Mode: ${this.displayMode.toUpperCase()}`,
-      this.position.x + this.size.width / 2,
-      this.position.y + 5
-    );
+    const x = this.position.x;
+    const width = this.size.width;
+    const footerY = this.position.y + this.size.height - 10;
 
-    const { value, format } = this.getDisplayValue();
-
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "30px Minecraftia";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-
-    if (value.length > 8) {
-      ctx.font = "24px Minecraftia";
-    }
-    if (value.length > 16) {
-      ctx.font = "20px Minecraftia";
-    }
-
-    ctx.fillText(value, this.position.x + this.size.width / 2, this.position.y + 30);
-
-    ctx.fillStyle = "#50C878";
-    ctx.font = "18px Minecraftia";
-    ctx.fillText(format, this.position.x + this.size.width / 2, this.position.y + 44);
-
-    const bitStartY = this.position.y + 60;
-
+    // Bit rows line up with the input ports (32 px apart, starting 32 px from the top).
     for (let i = 0; i < this.bitWidth; i++) {
-      const y = bitStartY + i * 20;
+      const input = this.inputs[i];
+      const rowY = input.position.y;
 
+      ctx.lineWidth = 1;
       ctx.fillStyle = this.bits[i] ? "rgba(80, 200, 120, 0.6)" : "rgba(60, 60, 60, 0.8)";
       ctx.beginPath();
-      ctx.roundRect(this.position.x + 20, y, this.size.width - 40, 16, 3);
+      ctx.roundRect(x + 12, rowY - 11, width - 24, 22, 4);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "18px Minecraftia";
-      ctx.textAlign = "center";
-      ctx.fillText(
-        `${i}: ${this.bits[i] ? "1" : "0"}`,
-        this.position.x + this.size.width / 2,
-        y + 8
-      );
+      ctx.fillStyle = "#c8c8c8";
+      ctx.font = monoFont(10);
+      drawCenteredText(ctx, `${i}`, x + 21, rowY, undefined, "left");
 
-      const input = this.inputs[i];
+      ctx.fillStyle = "#ffffff";
+      ctx.font = monoFont(13, 600);
+      drawCenteredText(ctx, this.bits[i] ? "1" : "0", x + width - 21, rowY, undefined, "right");
+
+      ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(input.position.x, input.position.y);
-      ctx.lineTo(this.position.x, input.position.y);
+      ctx.lineTo(x, input.position.y);
       ctx.stroke();
 
       ctx.beginPath();
@@ -154,6 +140,30 @@ export class SmartDisplay extends Component {
       ctx.fill();
       ctx.stroke();
     }
+
+    // Value readout between the last bit row and the footer.
+    const { value, format } = this.getDisplayValue();
+    const lastRowBottom = this.position.y + 32 * this.bitWidth + 12;
+    const valueY = (lastRowBottom + footerY - 10) / 2;
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = monoFont(value.length > 10 ? 14 : value.length > 6 ? 18 : 22, 500);
+    drawCenteredText(ctx, value, x + width / 2, valueY, width - 16);
+
+    ctx.fillStyle = "#50C878";
+    ctx.font = sansFont(10, 600);
+    drawCenteredText(ctx, shortLabel(format), x + 10, footerY, undefined, "left");
+
+    ctx.fillStyle = "#8f8f8f";
+    ctx.font = sansFont(10);
+    drawCenteredText(
+      ctx,
+      shortLabel(this.displayMode),
+      x + width - 10,
+      footerY,
+      undefined,
+      "right"
+    );
 
     const outputPort = this.outputs[0];
     ctx.beginPath();
@@ -180,10 +190,8 @@ export class SmartDisplay extends Component {
     ctx.stroke();
 
     ctx.fillStyle = "#ffffff";
-    ctx.font = "10px Arial";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("M", buttonX, buttonY);
+    ctx.font = sansFont(10, 600);
+    drawCenteredText(ctx, "M", buttonX, buttonY);
   }
 
   onClick(point: Point): void {

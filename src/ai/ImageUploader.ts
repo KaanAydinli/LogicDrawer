@@ -1,4 +1,5 @@
 import { CircuitRecognizer, PythonAnalysisResult, ImageDimensions } from "../ai/CircuitRecognizer"; // Import necessary types
+import { notify } from "../ui/notify";
 import { CircuitBoard } from "../models/CircuitBoard";
 import { apiBaseUrl } from "../services/apiConfig";
 import { Logger } from "../utils/logger";
@@ -121,7 +122,7 @@ export class ImageUploader {
 
       if (this.hasUI) {
         this.updateStatus(`Error: ${errorMessage}`);
-        alert(`Error: ${errorMessage}`);
+        notify(`Error: ${errorMessage}`);
       }
 
       return `Error: ${errorMessage}`;

@@ -1,4 +1,5 @@
 import { Point } from "../Component";
+import { sansFont } from "../../ui/canvasText";
 import { LogicGate } from "../LogicGate";
 
 export class BufferGate extends LogicGate {
@@ -36,7 +37,7 @@ export class BufferGate extends LogicGate {
 
     if (maxBitWidth > 1) {
       ctx.fillStyle = "#ffffff";
-      ctx.font = "10px Arial";
+      ctx.font = sansFont(10);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(

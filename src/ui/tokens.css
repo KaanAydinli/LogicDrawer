@@ -1,0 +1,94 @@
+/*
+ * LogicDrawer design tokens, shared by the editor (src/styles.css) and the site pages (site.css).
+ *
+ * The palette is built around the simulation canvas gray (#1e1e1e): panels sit slightly darker so
+ * the canvas reads as the work surface. One accent, the "signal high" green of the simulator.
+ * Sizes are fixed px: the UI must not grow with the viewport width.
+ */
+
+@import "@fontsource/ibm-plex-sans/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-ext-400.css";
+@import "@fontsource/ibm-plex-sans/latin-500.css";
+@import "@fontsource/ibm-plex-sans/latin-ext-500.css";
+@import "@fontsource/ibm-plex-sans/latin-600.css";
+@import "@fontsource/ibm-plex-sans/latin-ext-600.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
+@import "@fontsource/ibm-plex-mono/latin-600.css";
+
+:root {
+  color-scheme: dark;
+
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Surfaces, darkest to lightest */
+  --bg-0: #131313; /* page behind everything, overlays */
+  --bg-1: #181818; /* header, sidebar, panels */
+  --bg-2: #1e1e1e; /* canvas, dialogs */
+  --bg-3: #252525; /* inputs, cards, raised controls */
+  --bg-4: #2e2e2e; /* hover */
+  --bg-5: #383838; /* pressed / selected */
+
+  --line: #2a2a2a;
+  --line-strong: #3a3a3a;
+
+  --fg-0: #ededed; /* primary text */
+  --fg-1: #b8b8b8; /* secondary text */
+  --fg-2: #8a8a8a; /* labels, hints */
+  --fg-3: #5e5e5e; /* disabled, placeholders */
+
+  --accent: #50c878; /* signal high */
+  --accent-hover: #63d389;
+  --accent-soft: rgba(80, 200, 120, 0.14);
+  --accent-fg: #0c1a11;
+  --danger: #e5534b;
+  --danger-soft: rgba(229, 83, 75, 0.14);
+  --focus: rgba(80, 200, 120, 0.45);
+
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 10px;
+
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+
+  --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.55);
+  --overlay: rgba(0, 0, 0, 0.6);
+
+  --header-h: 44px;
+}
+
+body.theme-light {
+  color-scheme: light;
+
+  --bg-0: #e9e9e9;
+  --bg-1: #f4f4f4;
+  --bg-2: #fbfbfb;
+  --bg-3: #ffffff;
+  --bg-4: #ececec;
+  --bg-5: #e0e0e0;
+
+  --line: #e0e0e0;
+  --line-strong: #cfcfcf;
+
+  --fg-0: #1b1b1b;
+  --fg-1: #474747;
+  --fg-2: #6e6e6e;
+  --fg-3: #a2a2a2;
+
+  --accent: #2f9e57;
+  --accent-hover: #258a4a;
+  --accent-soft: rgba(47, 158, 87, 0.12);
+  --accent-fg: #ffffff;
+  --focus: rgba(47, 158, 87, 0.4);
+
+  --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.12);
+  --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.18);
+  --overlay: rgba(20, 20, 20, 0.35);
+}

@@ -14,39 +14,20 @@ export class KMapImageTool implements Tool {
 
       Logger.log("Processing K-Map from image...");
 
-      const response = await fetch(`${apiBaseUrl}/api/generate/gemini-vision`, {
+      const response = await fetch(`${apiBaseUrl}/api/generate/vision`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({
-          prompt:
-            "Extract the Karnaugh map from this image. Identify the '1' values and their positions accurately. Return only a JSON object with format: {variables: [list of variable names], rows: number of rows, cols: number of columns, values: [[row 1 values], [row 2 values], ...]}. The values should be 0 or 1 as they appear in the K-map cells.",
-          imageData: context.image,
-        }),
+        body: JSON.stringify({ task: "kmap", imageData: context.image }),
       });
 
       if (!response.ok) {
         throw new Error(`Server error: ${response.status}`);
       }
 
+      // The server returns schema-validated JSON (structured outputs).
       const data = await response.json();
-      let extractedKMapData;
-
-      try {
-        // Try to parse the JSON response
-        const jsonMatch =
-          data.text.match(/```json\s*([\s\S]*?)\s*```/) || data.text.match(/\{[\s\S]*\}/);
-
-        if (jsonMatch) {
-          extractedKMapData = JSON.parse(jsonMatch[0].replace(/```json|```/g, "").trim());
-        } else {
-          // Fallback to manual parsing if JSON extraction fails
-          extractedKMapData = this.parseKMapText(data.text);
-        }
-      } catch (e) {
-        Logger.error("Failed to parse JSON response:", e);
-        extractedKMapData = this.parseKMapText(data.text);
-      }
+      const extractedKMapData = data.result;
 
       if (!extractedKMapData || !extractedKMapData.values) {
         return "I couldn't properly extract a K-Map from the image. Please make sure the image shows a clear Karnaugh map.";
@@ -76,68 +57,6 @@ export class KMapImageTool implements Tool {
   }
 
   // Parse K-Map text when JSON parsing fails
-  private parseKMapText(text: string): {
-    variables: string[];
-    rows: number;
-    cols: number;
-    values: number[][];
-  } {
-    const lines = text.split("\n").filter(line => line.trim().length > 0);
-
-    if (lines.length < 3) {
-      throw new Error("Not enough data to form a K-Map");
-    }
-
-    // Try to detect K-Map structure
-    let variables: string[] = [];
-    let values: number[][] = [];
-
-    // Extract variables from descriptions or headers
-    const variableMatch = text.match(/variables?[:\s]+([A-Z,\s]+)/i);
-    if (variableMatch) {
-      variables = variableMatch[1].split(/\s*,\s*/).filter(v => v.length === 1);
-    } else {
-      // Default variable names if not found
-      variables = ["A", "B", "C", "D"].slice(0, Math.log2(lines.length * lines[0].length));
-    }
-
-    // Extract values
-    for (const line of lines) {
-      // Skip lines that don't look like K-Map rows
-      if (!/[01]/.test(line)) continue;
-
-      const rowValues: number[] = [];
-      for (const char of line) {
-        if (char === "0" || char === "1") {
-          rowValues.push(parseInt(char, 10));
-        }
-      }
-
-      if (rowValues.length > 0) {
-        values.push(rowValues);
-      }
-    }
-
-    // Ensure values are populated and in rectangular format
-    if (values.length === 0) {
-      throw new Error("Couldn't extract K-Map values");
-    }
-
-    const cols = Math.max(...values.map(row => row.length));
-    values = values.map(row => {
-      while (row.length < cols) row.push(0);
-      return row;
-    });
-
-    return {
-      variables,
-      rows: values.length,
-      cols,
-      values,
-    };
-  }
-
-  // Convert K-Map format to truth table format
   private convertKMapToTruthTable(kmap: {
     variables: string[];
     rows: number;

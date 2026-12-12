@@ -1,4 +1,5 @@
 import { Component, Point } from "../Component";
+import { drawCenteredText, monoFont, sansFont } from "../../ui/canvasText";
 import { BitArray, numberToBits, bitsToNumber } from "../MultibitTypes";
 
 export class MultiBit extends Component {
@@ -114,25 +115,37 @@ export class MultiBit extends Component {
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "14px Arial";
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      ctx.fillText(`Bit ${this.defaultBitWidth - i}:`, this.position.x + 10, bitY);
+      ctx.fillStyle = "#d6d6d6";
+      ctx.font = sansFont(12);
+      drawCenteredText(
+        ctx,
+        `Bit ${this.defaultBitWidth - i}`,
+        this.position.x + 11,
+        bitY,
+        undefined,
+        "left"
+      );
 
-      ctx.textAlign = "right";
-      ctx.fillText(this.bits[i] ? "1" : "0", this.position.x + this.size.width - 10, bitY);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = monoFont(13, 600);
+      drawCenteredText(
+        ctx,
+        this.bits[i] ? "1" : "0",
+        this.position.x + this.size.width - 11,
+        bitY,
+        undefined,
+        "right"
+      );
     }
 
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "12px Arial";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "bottom";
+    ctx.fillStyle = "#b8b8b8";
+    ctx.font = monoFont(11);
     const value = this.getValue();
-    ctx.fillText(
+    drawCenteredText(
+      ctx,
       `0x${value.toString(16).toUpperCase()} (${value})`,
       this.position.x + this.size.width / 2,
-      this.position.y + this.size.height + 15
+      this.position.y + this.size.height + 10
     );
 
     const outputPort = this.outputs[0];
@@ -146,7 +159,7 @@ export class MultiBit extends Component {
     ctx.stroke();
 
     ctx.fillStyle = "#ffffff";
-    ctx.font = "10px Arial";
+    ctx.font = sansFont(10);
     ctx.textAlign = "center";
     ctx.textBaseline = "bottom";
     ctx.fillText(`${this.defaultBitWidth}b`, outputPort.position.x, outputPort.position.y - 8);

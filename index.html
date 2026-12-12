@@ -3,206 +3,214 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>LogicDrawer – AI-Powered Logic Circuit Simulator</title>
+    <title>LogicDrawer – Digital Logic Circuit Designer and Simulator</title>
     <link rel="icon" type="image/png" href="/public/images/drawerLogo.png" />
     <meta
       name="description"
-      content="Design, simulate and analyze digital logic circuits with LogicDrawer. The most intuitive circuit drawer with real-time simulation, truth tables, K-maps and AI-powered features."
-    />
-    <meta
-      name="keywords"
-      content="logic drawer, Logic Drawer , circuit drawer, logic circuit designer, logic circuit simulators free,  digital logic simulator, truth table generator, karnaugh map, verilog, logic gate simulator, logic circuit drawer, mantık devresi, mantık devresi simülasyonu, free logic circuit simulator, online logic circuit simulator, digital logic design, digital logic education, interactive logic circuit designer, AI logic circuit designer, AI circuit drawer, AI logic simulation, truth table, K-map, Karnaugh map, logic circuit analysis, digital logic circuits, digital logic design tool, digital logic education tool, digital logic simulation tool, interactive circuit designer, online circuit designer"
+      content="Design, simulate and analyze digital logic circuits in the browser. Free and open source: live simulation, truth tables, K-maps, Verilog, and an AI assistant that builds circuits from text or a photo."
     />
     <link rel="canonical" href="https://logicdrawer.app/" />
-
-    <meta property="og:title" content="LogicDrawer – AI-Powered Logic Circuit Simulator" />
+    <meta
+      name="keywords"
+      content="logic drawer, circuit drawer, logic circuit designer, free logic circuit simulator, online logic simulator, digital logic simulator, truth table generator, karnaugh map, verilog, logic gate simulator"
+    />
+    <meta
+      property="og:title"
+      content="LogicDrawer – Digital logic circuit designer and simulator"
+    />
     <meta
       property="og:description"
-      content="The most intuitive circuit drawer for digital logic design, education and simulation with AI-powered features."
+      content="Design, simulate and analyze digital logic circuits in the browser. Free and open source, with AI circuit generation."
     />
     <meta property="og:url" content="https://logicdrawer.app/" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://logicdrawer.app/public/images/LogicDrawerImg.png" />
-
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="LogicDrawer – AI-Powered Logic Circuit Simulator" />
+    <meta
+      name="twitter:title"
+      content="LogicDrawer – Digital logic circuit designer and simulator"
+    />
     <meta
       name="twitter:description"
-      content="Design, simulate and analyze digital logic circuits with LogicDrawer. AI-powered features like image-to-circuit and text-to-circuit."
+      content="Design, simulate and analyze digital logic circuits in the browser. Free and open source."
     />
     <meta name="twitter:image" content="https://logicdrawer.app/public/images/LogicDrawerImg.png" />
-
-    <link href="https://fonts.cdnfonts.com/css/minecraftia" rel="stylesheet" />
-
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
-      integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    />
-    <link rel="stylesheet" href="./landing.css" />
+    <link rel="stylesheet" href="/site.css" />
   </head>
   <body>
-    <div class="page-glow"></div>
-    <div class="bg-circuit" aria-hidden="true"></div>
     <header class="nav" id="nav">
-      <div class="nav-inner">
-        <a href="#top" class="brand">
+      <div class="container nav-inner">
+        <a href="/?from_app=true" class="brand">
+          <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4h3.5a8 8 0 0 1 0 16H10z" /><path d="M2 9h8M2 15h8" /></svg>
           <span>LogicDrawer</span>
         </a>
-        <nav class="nav-links">
-          <a href="#circuits">Public Circuits</a>
-          <a href="/compare">Compare</a>
-          <a href="#faq">FAQ</a>
+        <nav class="nav-links" aria-label="Main">
+          <a href="/#features">Features</a>
+          <a href="/compare/">Compare</a>
           <a href="/stats/">Stats</a>
-          <a
-            href="https://github.com/KaanAydinli/LogicDrawer"
-            target="_blank"
-            rel="noopener"
-            class="ghost"
+          <a href="/#faq">FAQ</a>
+          <a href="https://github.com/KaanAydinli/LogicDrawer" target="_blank" rel="noopener"
             >GitHub</a
           >
+          <a href="/logic/" class="btn btn-primary btn-sm" data-open-editor>Open editor</a>
         </nav>
-        <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">
-          <span></span><span></span><span></span>
+        <button
+          class="burger"
+          id="burger"
+          aria-label="Menu"
+          aria-expanded="false"
+          aria-controls="mobileTray"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
         </button>
       </div>
-      <div class="mobile-tray" id="mobileTray">
-        <a href="#circuits">Public Circuits</a>
-        <a href="/compare">Compare</a>
-        <a href="#faq">FAQ</a>
+      <nav class="mobile-tray" id="mobileTray" aria-label="Main">
+        <a href="/#features">Features</a>
+        <a href="/compare/">Compare</a>
         <a href="/stats/">Stats</a>
+        <a href="/#faq">FAQ</a>
         <a href="https://github.com/KaanAydinli/LogicDrawer" target="_blank" rel="noopener"
-          >View on GitHub</a
+          >GitHub</a
         >
-      </div>
+        <a href="/logic/" data-open-editor>Open editor</a>
+      </nav>
     </header>
 
     <main>
       <section class="hero" id="top">
-        <div class="hero-content">
-          <div class="hero-inner will-fade">
-            <div class="eyebrow">NEXT GENERATION OF LOGIC DESIGN</div>
-            <h1 class="headline"><span class="accent">AI‑Powered</span> Circuit Design.</h1>
-            <p class="subhead">
-              LogicDrawer combines artificial intelligence with a precision design workspace to help
-              you create, verify, and share logic circuits—faster than ever.
+        <div class="container hero-grid">
+          <div>
+            <p class="kicker">Free · Open source · Runs in the browser</p>
+            <h1>Draw, simulate and analyze digital logic.</h1>
+            <p class="lead">
+              A circuit editor for students and engineers: gates, flip-flops and displays with live
+              simulation, truth tables, Karnaugh maps and Verilog, plus an assistant that builds
+              circuits from a description or a photo of a hand drawing.
             </p>
-
-            <div class="stats-container will-fade" id="logicDrawerStats">
-              <div class="stat-item">
-                <div class="stat-icon">
-                  <i class="fa-solid fa-microchip"></i>
-                </div>
-                <div class="stat-text">
-                  <span class="stat-value" id="statsCircuits">80+</span>
-                  <span class="stat-label">Circuits Created</span>
-                </div>
-              </div>
-              <div class="stat-item">
-                <div class="stat-icon">
-                  <i class="fa-solid fa-layer-group"></i>
-                </div>
-                <div class="stat-text">
-                  <span class="stat-value" id="statsComponents">1.2k+</span>
-                  <span class="stat-label">Total Components</span>
-                </div>
-              </div>
+            <div class="cta-row">
+              <a href="/logic/" class="btn btn-primary" data-open-editor>Open the editor</a>
+              <a
+                href="https://github.com/KaanAydinli/LogicDrawer"
+                class="btn"
+                target="_blank"
+                rel="noopener"
+                ><svg viewBox="0 0 98 96" aria-hidden="true">
+                  <path
+                    fill-rule="evenodd"
+                    clip-rule="evenodd"
+                    d="M48.854 0C21.839 0 0 22 0 49.217c0 21.756 13.993 40.172 33.405 46.69 2.427.49 3.316-1.059 3.316-2.362 0-1.141-.08-5.052-.08-9.127-13.59 2.934-16.42-5.867-16.42-5.867-2.184-5.704-5.42-7.17-5.42-7.17-4.448-3.015.324-3.015.324-3.015 4.934.326 7.523 5.052 7.523 5.052 4.367 7.496 11.404 5.378 14.235 4.074.404-3.178 1.699-5.378 3.074-6.6-10.839-1.141-22.243-5.378-22.243-24.283 0-5.378 1.94-9.778 5.014-13.2-.485-1.222-2.184-6.275.486-13.038 0 0 4.125-1.304 13.426 5.052a46.97 46.97 0 0 1 12.214-1.63c4.125 0 8.33.571 12.213 1.63 9.302-6.356 13.427-5.052 13.427-5.052 2.67 6.763.97 11.816.485 13.038 3.155 3.422 5.015 7.822 5.015 13.2 0 18.905-11.404 23.06-22.324 24.283 1.78 1.548 3.316 4.481 3.316 9.126 0 6.6-.08 11.897-.08 13.526 0 1.304.89 2.853 3.316 2.364 19.412-6.52 33.405-24.935 33.405-46.691C97.707 22 75.788 0 48.854 0z"
+                  />
+                </svg>
+                View source</a
+              >
             </div>
+            <dl class="hero-stats">
+              <div>
+                <dt>circuits saved</dt>
+                <dd id="statsCircuits">80+</dd>
+              </div>
+              <div>
+                <dt>components placed</dt>
+                <dd id="statsComponents">1,200+</dd>
+              </div>
+            </dl>
           </div>
 
-          <div class="mockup will-fade" aria-hidden="true">
-            <a href="/logic/" class="mockup-link">
-              <div class="mockup-wrapper">
-                <video class="mockup-video" autoplay muted loop playsinline>
-                  <source src="assets/logicdrawer.webm" type="video/webm" />
-                  Video of working 4-bit counter using LogicDrawer.
-                </video>
-                <div class="mockup-edge"></div>
-              </div>
-            </a>
-          </div>
-          <div class="cta-row will-fade">
-            <a class="btn btn-primary">Try for Free</a>
-            <a
-              href="https://github.com/KaanAydinli/LogicDrawer"
-              class="btn btn-ghost"
-              target="_blank"
-              rel="noopener"
-              >View on GitHub</a
-            >
-          </div>
+          <a href="/logic/" class="product-shot" data-open-editor aria-label="Open the editor">
+            <div class="product-shot-bar"><span>4-bit counter</span><span>· live</span></div>
+            <video autoplay muted loop playsinline preload="metadata" aria-hidden="true">
+              <source src="/assets/logicdrawer.webm" type="video/webm" />
+            </video>
+          </a>
         </div>
       </section>
 
-      <section class="section circuits" id="circuits">
+      <section class="section" id="features">
         <div class="container">
-          <header class="section-head will-fade">
-            <h2>Public Circuits</h2>
-            <p>Community‑shared designs. Tap to explore and fork.</p>
+          <header class="section-head">
+            <h2>Everything a logic design course needs</h2>
+            <p>From a first AND gate to counters and state machines, in one editor.</p>
           </header>
-          <div class="circuits-grid">
-            <a class="glass circuit-card will-fade" href="#">
-              <div class="c-icon" data-gate-icon></div>
-              <div class="c-meta">
-                <h4>8‑bit ALU</h4>
-                <span>by IBRAHIM</span>
-              </div>
-            </a>
-            <a class="glass circuit-card will-fade" href="#">
-              <div class="c-icon" data-gate-icon></div>
-              <div class="c-meta">
-                <h4>4-bit Up and Down Counter</h4>
-                <span>by Kaan</span>
-              </div>
-            </a>
-            <a class="glass circuit-card will-fade" href="#">
-              <div class="c-icon" data-gate-icon></div>
-              <div class="c-meta">
-                <h4>Full Adder and Full Subtractor</h4>
-                <span>by circuitry</span>
-              </div>
-            </a>
-            <a class="glass circuit-card will-fade" href="#">
-              <div class="c-icon" data-gate-icon></div>
-              <div class="c-meta">
-                <h4>SR Latch</h4>
-                <span>by Alex5</span>
-              </div>
-            </a>
-            <a class="glass circuit-card will-fade" href="#">
-              <div class="c-icon" data-gate-icon></div>
-              <div class="c-meta">
-                <h4>Comparator</h4>
-                <span>by tinker</span>
-              </div>
-            </a>
-            <a class="glass circuit-card will-fade" href="#">
-              <div class="c-icon" data-gate-icon></div>
-              <div class="c-meta">
-                <h4>Clock Divider</h4>
-                <span>by Alkeris</span>
-              </div>
-            </a>
+          <div class="feature-grid">
+            <div class="feature">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4" /></svg>
+              <h3>Live simulation</h3>
+              <p>
+                Signals propagate as you edit. Wires show high and low, clocks tick, and switches,
+                buttons and displays respond immediately.
+              </p>
+            </div>
+            <div class="feature">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 5h16v11H9l-5 4z" />
+                <path d="M8 10h8M8 13h5" />
+              </svg>
+              <h3>Circuits from a description</h3>
+              <p>
+                Ask the assistant for a 4-bit counter or a full adder and it places and wires the
+                components on your canvas.
+              </p>
+            </div>
+            <div class="feature">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+                <circle cx="12" cy="13" r="3.5" />
+              </svg>
+              <h3>Photo to circuit</h3>
+              <p>
+                Upload a photo of a hand-drawn gate diagram. A detection model finds the gates and
+                wires and rebuilds them.
+              </p>
+            </div>
+            <div class="feature">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="4" y="4" width="16" height="16" rx="1.5" />
+                <path d="M4 9.5h16M4 14.5h16M9.5 4v16" />
+              </svg>
+              <h3>Truth tables and K-maps</h3>
+              <p>
+                Generate the truth table of any circuit, group a Karnaugh map, get the minimized
+                expression and build it.
+              </p>
+            </div>
+            <div class="feature">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14" />
+              </svg>
+              <h3>Verilog in and out</h3>
+              <p>
+                Write Verilog and turn it into a circuit, or export a circuit you drew as a Verilog
+                module.
+              </p>
+            </div>
+            <div class="feature">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 15V4M7 9l5-5 5 5" />
+                <path d="M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5" />
+              </svg>
+              <h3>Save and share</h3>
+              <p>
+                Keep circuits in your account, publish them for others, or share one with a
+                classmate by username.
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
       <section class="section" id="compare">
         <div class="container">
-          <header class="section-head will-fade">
-            <h2>Why LogicDrawer?</h2>
-            <p>See how we stack up against other simulators.</p>
+          <header class="section-head">
+            <h2>Compared with other simulators</h2>
+            <p>How LogicDrawer lines up with the tools most courses use.</p>
           </header>
-
-          <div class="comparison-wrapper will-fade">
+          <div class="table-wrap">
             <table class="comparison-table">
               <thead>
                 <tr>
                   <th>Feature</th>
-                  <th class="highlight">LogicDrawer</th>
+                  <th class="ours">LogicDrawer</th>
                   <th>Logicly</th>
                   <th>CircuitVerse</th>
                   <th>Logisim</th>
@@ -210,151 +218,233 @@
               </thead>
               <tbody>
                 <tr>
-                  <td>Free Forever</td>
-                  <td class="center highlight"><i class="fa-solid fa-check tick"></i></td>
-                  <td class="center"><i class="fa-solid fa-xmark cross"></i></td>
-                  <td class="center"><i class="fa-solid fa-check tick"></i></td>
-                  <td class="center"><i class="fa-solid fa-check tick"></i></td>
+                  <td>Free to use</td>
+                  <td class="ours">
+                    <span class="yes" aria-label="Yes"
+                      ><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+                    ></span>
+                  </td>
+                  <td>
+                    <span class="no" aria-label="No"
+                      ><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" /></svg
+                    ></span>
+                  </td>
+                  <td>
+                    <span class="yes" aria-label="Yes"
+                      ><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+                    ></span>
+                  </td>
+                  <td>
+                    <span class="yes" aria-label="Yes"
+                      ><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+                    ></span>
+                  </td>
                 </tr>
                 <tr>
-                  <td>AI Circuit Generator</td>
-                  <td class="center highlight"><i class="fa-solid fa-check tick"></i></td>
-                  <td class="center"><i class="fa-solid fa-xmark cross"></i></td>
-                  <td class="center"><i class="fa-solid fa-xmark cross"></i></td>
-                  <td class="center"><i class="fa-solid fa-xmark cross"></i></td>
+                  <td>AI circuit generation from text</td>
+                  <td class="ours">
+                    <span class="yes" aria-label="Yes"
+                      ><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+                    ></span>
+                  </td>
+                  <td>
+                    <span class="no" aria-label="No"
+                      ><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" /></svg
+                    ></span>
+                  </td>
+                  <td>
+                    <span class="no" aria-label="No"
+                      ><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" /></svg
+                    ></span>
+                  </td>
+                  <td>
+                    <span class="no" aria-label="No"
+                      ><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" /></svg
+                    ></span>
+                  </td>
                 </tr>
                 <tr>
-                  <td>Image to Circuit</td>
-                  <td class="center highlight"><i class="fa-solid fa-check tick"></i></td>
-                  <td class="center"><i class="fa-solid fa-xmark cross"></i></td>
-                  <td class="center"><i class="fa-solid fa-xmark cross"></i></td>
-                  <td class="center"><i class="fa-solid fa-xmark cross"></i></td>
+                  <td>Hand-drawn image to circuit</td>
+                  <td class="ours">
+                    <span class="yes" aria-label="Yes"
+                      ><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+                    ></span>
+                  </td>
+                  <td>
+                    <span class="no" aria-label="No"
+                      ><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" /></svg
+                    ></span>
+                  </td>
+                  <td>
+                    <span class="no" aria-label="No"
+                      ><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" /></svg
+                    ></span>
+                  </td>
+                  <td>
+                    <span class="no" aria-label="No"
+                      ><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" /></svg
+                    ></span>
+                  </td>
                 </tr>
                 <tr>
-                  <td>Web-Based (No Install)</td>
-                  <td class="center highlight"><i class="fa-solid fa-check tick"></i></td>
-                  <td class="center"><i class="fa-solid fa-check tick"></i></td>
-                  <td class="center"><i class="fa-solid fa-check tick"></i></td>
-                  <td class="center"><i class="fa-solid fa-check tick"></i></td>
+                  <td>Web-based, no install</td>
+                  <td class="ours">
+                    <span class="yes" aria-label="Yes"
+                      ><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+                    ></span>
+                  </td>
+                  <td>
+                    <span class="yes" aria-label="Yes"
+                      ><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+                    ></span>
+                  </td>
+                  <td>
+                    <span class="yes" aria-label="Yes"
+                      ><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+                    ></span>
+                  </td>
+                  <td>
+                    <span class="yes" aria-label="Yes"
+                      ><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+                    ></span>
+                  </td>
                 </tr>
                 <tr>
-                  <td>Modern UI</td>
-                  <td class="center highlight"><i class="fa-solid fa-check tick"></i></td>
-                  <td class="center"><i class="fa-solid fa-xmark cross"></i></td>
-                  <td class="center"><span>~</span></td>
-                  <td class="center"><i class="fa-solid fa-xmark cross"></i></td>
+                  <td>Modern interface</td>
+                  <td class="ours">
+                    <span class="yes" aria-label="Yes"
+                      ><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+                    ></span>
+                  </td>
+                  <td>
+                    <span class="no" aria-label="No"
+                      ><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" /></svg
+                    ></span>
+                  </td>
+                  <td><span class="partial" aria-label="Partly">~</span></td>
+                  <td>
+                    <span class="no" aria-label="No"
+                      ><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" /></svg
+                    ></span>
+                  </td>
                 </tr>
               </tbody>
             </table>
           </div>
+          <p class="section-foot">More detail on the <a href="/compare/">comparison page</a>.</p>
+        </div>
+      </section>
 
-          <div class="feature-grid will-fade">
-            <div class="feature-card">
-              <h3><i class="fa-solid fa-robot"></i> Intelligent Generation</h3>
-              <p>
-                Describe your circuit in plain text or upload a truth table, and our system builds
-                it for you instantly. Ideal for rapid prototyping.
-              </p>
-            </div>
-            <div class="feature-card">
-              <h3><i class="fa-solid fa-camera"></i> Scan & Simulate</h3>
-              <p>
-                Take a picture of your hand-drawn logic diagrams and convert them into interactive
-                simulations automatically.
-              </p>
-            </div>
-            <div class="feature-card">
-              <h3><i class="fa-solid fa-book"></i> Homework Helper</h3>
-              <p>
-                Solve K-Maps and Boolean expressions effortlessly. Generate truth tables and verify
-                your manual work with ease.
-              </p>
-            </div>
-            <div class="feature-card">
-              <h3><i class="fa-solid fa-bolt"></i> Real-time Simulation</h3>
-              <p>
-                Visualize signal flow with dynamic wire colors (green for high, gray for low) and
-                interact with switches and sensors in real-time.
-              </p>
-            </div>
+      <section class="section" id="circuits">
+        <div class="container">
+          <header class="section-head">
+            <h2>Community circuits</h2>
+            <p>Published by users. Open the editor and choose Circuits to browse and open them.</p>
+          </header>
+          <div class="circuit-list">
+            <a class="circuit-item" href="/logic/" data-open-editor>
+              <svg viewBox="0 0 64 60" aria-hidden="true">
+                <path d="M14 10c8 10 8 30 0 40 18 0 32-6 40-20-8-14-22-20-40-20z" />
+                <path d="M6 10c8 10 8 30 0 40" />
+                <path d="M0 20h12M0 40h12M54 30h10" />
+              </svg>
+              <div><strong>8-bit ALU</strong><span>by IBRAHIM</span></div>
+            </a>
+            <a class="circuit-item" href="/logic/" data-open-editor>
+              <svg viewBox="0 0 64 60" aria-hidden="true">
+                <path d="M10 10h22a20 20 0 0 1 0 40H10z" />
+                <path d="M2 20h8M2 40h8M52 30h12" />
+              </svg>
+              <div><strong>4-bit up/down counter</strong><span>by Kaan</span></div>
+            </a>
+            <a class="circuit-item" href="/logic/" data-open-editor>
+              <svg viewBox="0 0 64 60" aria-hidden="true">
+                <path d="M14 10c8 10 8 30 0 40 18 0 32-6 40-20-8-14-22-20-40-20z" />
+                <path d="M6 10c8 10 8 30 0 40" />
+                <path d="M0 20h12M0 40h12M54 30h10" />
+              </svg>
+              <div><strong>Full adder and full subtractor</strong><span>by circuitry</span></div>
+            </a>
+            <a class="circuit-item" href="/logic/" data-open-editor>
+              <svg viewBox="0 0 64 60" aria-hidden="true">
+                <path d="M6 10c8 10 8 30 0 40 18 0 30-6 40-20C36 16 24 10 6 10z" />
+                <circle cx="50" cy="30" r="4" />
+                <path d="M0 20h10M0 40h10M54 30h10" />
+              </svg>
+              <div><strong>SR latch</strong><span>by Alex5</span></div>
+            </a>
+            <a class="circuit-item" href="/logic/" data-open-editor>
+              <svg viewBox="0 0 64 60" aria-hidden="true">
+                <path d="M8 10h20a20 20 0 0 1 0 40H8z" />
+                <circle cx="52" cy="30" r="4" />
+                <path d="M0 20h8M0 40h8M56 30h8" />
+              </svg>
+              <div><strong>Comparator</strong><span>by tinker</span></div>
+            </a>
+            <a class="circuit-item" href="/logic/" data-open-editor>
+              <svg viewBox="0 0 64 60" aria-hidden="true">
+                <path d="M10 10v40l36-20z" />
+                <circle cx="50" cy="30" r="4" />
+                <path d="M2 30h8M54 30h10" />
+              </svg>
+              <div><strong>Clock divider</strong><span>by Alkeris</span></div>
+            </a>
           </div>
         </div>
       </section>
 
-      <section class="section faq" id="faq">
+      <section class="section" id="faq">
         <div class="container">
-          <header class="section-head will-fade">
-            <h2>FAQ</h2>
-            <p>Answers to common questions.</p>
+          <header class="section-head">
+            <h2>Questions</h2>
           </header>
           <div class="faq-list">
-            <details class="glass will-fade" open>
-              <summary>What is LogicDrawer? Is it a free logic circuit simulator?</summary>
+            <details>
+              <summary>What is LogicDrawer? Is it free?</summary>
               <p>
-                LogicDrawer is a completely free, web-based digital logic circuit designer,
-                simulator, and analysis tool. It's an online logic simulator that runs directly in
-                your browser, no downloads or installation required. Perfect for students learning
-                digital logic design, educators teaching circuit theory, and engineers prototyping
-                logic circuits. Design combinational and sequential circuits with real-time
-                simulation and instant feedback.
+                LogicDrawer is a free, open-source digital logic designer and simulator that runs in
+                the browser, with nothing to install. It is built for students learning digital
+                design, teachers, and engineers sketching combinational and sequential circuits.
               </p>
             </details>
-            <details class="glass will-fade">
-              <summary>What AI-powered features does LogicDrawer offer?</summary>
+            <details>
+              <summary>What does the AI assistant do?</summary>
               <p>
-                LogicDrawer features advanced AI circuit recognition and generation. Upload
-                hand-drawn circuit sketches and our YOLO-based computter vision automatically
-                detects and converts them into functional circuits. Extract circuits from truth
-                table or Karnaugh map images using AI. Generate circuits from natural language
-                descriptions using Gemini AI. Get intelligent circuit suggestions and automatic
-                error detection with our AI assistant.
+                It builds circuits on your canvas from a plain-language description or Verilog,
+                reads truth tables and Karnaugh maps from images, and explains logic concepts. A
+                separate detection model (YOLO) turns photos of hand-drawn gate diagrams into
+                editable circuits.
               </p>
             </details>
-            <details class="glass will-fade">
-              <summary>What logic gates and components are available in LogicDrawer?</summary>
+            <details>
+              <summary>Which components are available?</summary>
               <p>
-                LogicDrawer includes comprehensive digital logic components: basic gates (AND, OR,
-                NOT, NAND, NOR, XOR, XNOR), buffer gates, multiplexers (2:1 MUX, 4:1 MUX), decoders,
-                arithmetic circuits (half adder, full adder, half subtractor, full subtractor),
-                sequential logic (D flip-flops, D latches), input components (toggle switches, push
-                buttons, clock generators, constants), and output displays (LEDs, RGB LEDs, hex
-                displays, 7-segment displays, light bulbs). All components support multi-bit logic
-                for advanced circuit design.
+                Basic gates (AND, OR, NOT, NAND, NOR, XOR, XNOR, buffer), 2:1 and 4:1 multiplexers,
+                decoders, half and full adders and subtractors, D latches and D flip-flops,
+                switches, buttons, clocks and constants, and outputs such as bulbs, RGB LEDs, hex
+                digits and a multi-format display. Components support multi-bit signals.
               </p>
             </details>
-            <details class="glass will-fade">
-              <summary>What analysis tools does LogicDrawer provide?</summary>
+            <details>
+              <summary>What analysis tools are there?</summary>
               <p>
-                LogicDrawer offers professional circuit analysis tools: automatic truth table
-                generation with CSV and PNG export, Karnaugh map (K-map) visualization with Boolean
-                expression minimization, circuit-to-Verilog HDL conversion for hardware synthesis,
-                real-time signal simulation and logic flow visualization, error detection and
-                validation, and step-by-step circuit evaluation. Perfect for logic circuit analysis,
-                digital design homework, and exam preparation.
+                Truth tables with CSV and image export, Karnaugh maps with grouping and a minimized
+                Boolean expression, circuit-to-Verilog export, and live simulation of every signal.
               </p>
             </details>
-            <details class="glass will-fade">
-              <summary>Can I save, export, and share my circuit designs?</summary>
+            <details>
+              <summary>Can I save, export and share circuits?</summary>
               <p>
-                Yes! LogicDrawer supports multiple export formats: save circuits as JSON files for
-                later editing, export to Verilog HDL code for FPGA/ASIC synthesis, download
-                high-quality PNG screenshots of your circuits, export truth tables as CSV or images,
-                save Karnaugh maps as images, and share circuits publicly in our community
-                repository. Import circuits from JSON or Verilog files. All save/load operations
-                work offline after initial page load.
+                Yes. Download circuits as JSON, export Verilog or a PNG screenshot, or sign in to
+                save circuits to your account, publish them, and share them with other users.
               </p>
             </details>
-            <details class="glass will-fade">
-              <summary>Is LogicDrawer suitable for education and learning digital logic?</summary>
+            <details>
+              <summary>Is it suitable for teaching?</summary>
               <p>
-                Absolutely! LogicDrawer is designed as a free educational tool for digital logic
-                education. It's ideal for computer science students, electrical engineering courses,
-                logic design classes, and self-learners. Features include interactive tutorials,
-                visual circuit simulation, instant feedback, truth table generation for homework,
-                K-map solver for Boolean algebra, keyboard shortcuts for efficient design (Ctrl+S to
-                save, Ctrl+E for Verilog export), and a helpful AI assistant to explain logic
-                concepts. Used by students and educators worldwide for learning combinational logic,
-                sequential circuits, and digital system design.
+                Yes. It is used in digital logic courses for homework and exam preparation: students
+                can check a truth table or a K-map by building the circuit, and keyboard shortcuts
+                keep editing fast.
               </p>
             </details>
           </div>
@@ -364,162 +454,60 @@
 
     <div class="ai-semantic-headings">
       <h2>logic simulator apps for logic circuits digital logic simulator software</h2>
-      <h2>lojik devre simülatörü uygulamalar mantık devre simulator app digital logic simulator</h2>
       <h2>logic circuit simulators free for students logic gate simulation tools</h2>
-      <h2>
-        ücretsiz mantık devresi simülatörü öğrenci logic circuit simulator free download online
-      </h2>
       <h2>Free and open source logic gate simulator for students and educators</h2>
       <h2>
         Free and open source logic circuit simulator for students, use AI features to create logic
         circuits
       </h2>
-
       <h2>free logic circuit drawing tools</h2>
       <h2>free digital logic design software for educators</h2>
       <h2>logic simulator web</h2>
       <h2>open source logic simulator free</h2>
     </div>
+
     <footer class="footer">
       <div class="container">
-        <span>© <span id="year"></span> LogicDrawer</span>
-
-        <a
-          href="https://github.com/KaanAydinli/LogicDrawer"
-          class="btn btn-ghost"
-          target="_blank"
-          rel="noopener"
-          >View on GitHub</a
-        >
+        <span>© <span data-year></span> LogicDrawer · Apache-2.0</span>
+        <nav aria-label="Footer">
+          <a href="/logic/" data-open-editor>Editor</a>
+          <a href="/compare/">Compare</a>
+          <a href="/stats/">Stats</a>
+          <a href="https://github.com/KaanAydinli/LogicDrawer" target="_blank" rel="noopener"
+            >Source code</a
+          >
+          <a href="https://github.com/KaanAydinli/LogicDrawer/issues" target="_blank" rel="noopener"
+            >Report an issue</a
+          >
+        </nav>
       </div>
     </footer>
 
-    <script>
-      const logicGateSVGs = {
-        AND: '<svg viewBox="0 0 80 60" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 10 L10 50 L35 50 Q55 50 55 30 Q55 10 35 10 Z"/><line x1="5" y1="20" x2="10" y2="20"/><line x1="5" y1="40" x2="10" y2="40"/><line x1="55" y1="30" x2="75" y2="30"/></svg>',
-        OR: '<svg viewBox="0 0 80 60" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 10 Q30 30 10 50 Q40 50 60 30 Q40 10 10 10"/><line x1="5" y1="22" x2="12" y2="22"/><line x1="5" y1="38" x2="12" y2="38"/><line x1="60" y1="30" x2="75" y2="30"/></svg>',
-        NOT: '<svg viewBox="0 0 80 60" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 10 L10 50 L55 30 Z"/><circle cx="60" cy="30" r="4"/><line x1="5" y1="30" x2="10" y2="30"/><line x1="64" y1="30" x2="75" y2="30"/></svg>',
-        NAND: '<svg viewBox="0 0 80 60" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 10 L10 50 L35 50 Q50 50 50 30 Q50 10 35 10 Z"/><circle cx="55" cy="30" r="4"/><line x1="5" y1="20" x2="10" y2="20"/><line x1="5" y1="40" x2="10" y2="40"/><line x1="59" y1="30" x2="75" y2="30"/></svg>',
-        NOR: '<svg viewBox="0 0 80 60" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 10 Q30 30 10 50 Q40 50 55 30 Q40 10 10 10"/><circle cx="60" cy="30" r="4"/><line x1="5" y1="22" x2="12" y2="22"/><line x1="5" y1="38" x2="12" y2="38"/><line x1="64" y1="30" x2="75" y2="30"/></svg>',
-        XOR: '<svg viewBox="0 0 80 60" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 10 Q27 30 7 50"/><path d="M13 10 Q33 30 13 50 Q43 50 60 30 Q43 10 13 10"/><line x1="5" y1="22" x2="15" y2="22"/><line x1="5" y1="38" x2="15" y2="38"/><line x1="60" y1="30" x2="75" y2="30"/></svg>',
-        XNOR: '<svg viewBox="0 0 80 60" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 10 Q27 30 7 50"/><path d="M13 10 Q33 30 13 50 Q43 50 55 30 Q43 10 13 10"/><circle cx="60" cy="30" r="4"/><line x1="5" y1="22" x2="15" y2="22"/><line x1="5" y1="38" x2="15" y2="38"/><line x1="64" y1="30" x2="75" y2="30"/></svg>',
-        BUFFER:
-          '<svg viewBox="0 0 80 60" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 10 L10 50 L60 30 Z"/><line x1="5" y1="30" x2="10" y2="30"/><line x1="60" y1="30" x2="75" y2="30"/></svg>',
-      };
+    <script type="module">
+      import { formatCount } from "/site.js";
 
-      function randomizeGateIcons() {
-        const gateNames = Object.keys(logicGateSVGs);
-        document.querySelectorAll("[data-gate-icon]").forEach(icon => {
-          const randomGate = gateNames[Math.floor(Math.random() * gateNames.length)];
-          icon.innerHTML = logicGateSVGs[randomGate];
-        });
+      // Returning visitors go straight to the editor; links from the editor (?from_app) do not.
+      const params = new URLSearchParams(window.location.search);
+      if (params.has("from_app")) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      } else if (localStorage.getItem("hasVisitedLogicDrawer")) {
+        window.location.replace("/logic/");
       }
 
-      const nav = document.getElementById("nav");
-      const burger = document.getElementById("burger");
-      const tray = document.getElementById("mobileTray");
-      const yearEl = document.getElementById("year");
-      if (yearEl) yearEl.textContent = new Date().getFullYear();
-
-      randomizeGateIcons();
-
-      let lastY = 0;
-      const onScroll = () => {
-        const y = window.scrollY || window.pageYOffset;
-        if (y > 10 && !nav.classList.contains("scrolled")) nav.classList.add("scrolled");
-        else if (y <= 10 && nav.classList.contains("scrolled")) nav.classList.remove("scrolled");
-        lastY = y;
-      };
-      document.addEventListener("scroll", onScroll, { passive: true });
-      onScroll();
-
-      if (burger && tray) {
-        const toggle = () => {
-          const open = tray.classList.toggle("open");
-          burger.setAttribute("aria-expanded", open ? "true" : "false");
-          document.body.style.overflow = open ? "hidden" : "";
-        };
-        burger.addEventListener("click", toggle);
-        tray.querySelectorAll("a").forEach(a => a.addEventListener("click", toggle));
-      }
-
-      const observer = new IntersectionObserver(
-        entries => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("visible");
-              observer.unobserve(entry.target);
-            }
-          });
-        },
-        { rootMargin: "0px 0px -10% 0px", threshold: 0.12 }
-      );
-
-      document.querySelectorAll(".will-fade").forEach((el, i) => {
-        el.style.transitionDelay = `${Math.min(i * 60, 360)}ms`;
-        observer.observe(el);
+      document.querySelectorAll("[data-open-editor]").forEach(link => {
+        link.addEventListener("click", () => localStorage.setItem("hasVisitedLogicDrawer", "true"));
       });
 
-      const closeTrayOnResize = () => {
-        const isDesktop = window.matchMedia("(min-width: 1025px)").matches;
-        if (isDesktop && tray && tray.classList.contains("open")) {
-          tray.classList.remove("open");
-          burger && burger.setAttribute("aria-expanded", "false");
-          document.body.style.overflow = "";
-        }
-      };
-      window.addEventListener("resize", closeTrayOnResize);
-      closeTrayOnResize();
-
-      const setTheme = () => {
-        const r = document.documentElement.style;
-        r.setProperty("--bg-color", "#0f2027");
-        r.setProperty("--text-color", "#e0f2f1");
-        r.setProperty("--component-bg", "#203a43");
-        r.setProperty("--border-color", "#2c5364");
-        r.setProperty("--secondary-bg", "#192f38");
-        r.setProperty("--input-bg", "#D1F2EB");
-      };
-
-      document.addEventListener("DOMContentLoaded", () => {
-        const tryButton = document.querySelector(".btn.btn-primary");
-
-        if (tryButton) {
-          tryButton.addEventListener("click", e => {
-            e.preventDefault();
-            localStorage.setItem("hasVisitedLogicDrawer", "true");
-            window.location.href = "/logic/";
-          });
-        }
-
-        const params = new URLSearchParams(window.location.search);
-        const fromApp = params.get("from_app");
-
-        if (!fromApp && localStorage.getItem("hasVisitedLogicDrawer")) {
-          window.location.href = "/logic/";
-        }
-
-        if (fromApp) {
-          const newUrl = window.location.pathname;
-          window.history.replaceState({}, document.title, newUrl);
-        }
-
-        // Fetch Stats
-        fetch("/api/stats/overview")
-          .then(res => res.json())
-          .then(data => {
-            if (data.totalCircuits) {
-              const circuitsEl = document.getElementById("statsCircuits");
-              const componentsEl = document.getElementById("statsComponents");
-
-              if (circuitsEl) circuitsEl.textContent = data.totalCircuits.toLocaleString();
-              if (componentsEl) componentsEl.textContent = data.totalComponents.toLocaleString();
-            }
-          })
-          .catch(err => console.error("Failed to load stats:", err));
-      });
-
-      setTheme();
+      fetch("/api/stats/overview")
+        .then(res => (res.ok ? res.json() : null))
+        .then(data => {
+          if (!data || !data.totalCircuits) return;
+          document.getElementById("statsCircuits").textContent = formatCount(data.totalCircuits);
+          document.getElementById("statsComponents").textContent = formatCount(
+            data.totalComponents
+          );
+        })
+        .catch(() => {});
     </script>
   </body>
 </html>

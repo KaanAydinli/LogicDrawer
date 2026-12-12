@@ -927,7 +927,7 @@ export class VerilogCircuitConverter {
     this.circuitBoard.addWire(wire1);
 
     if (conditions.length > 0) {
-      let caseInfoText = "Case Değerleri:\n";
+      let caseInfoText = "Case values:\n";
       conditions.forEach((condition, index) => {
         if (index < 4) {
           const [bit0, bit1] = bitMapping.get(condition.value) || [false, false];

@@ -1,4 +1,5 @@
 import { Component, Point } from "../Component";
+import { drawCenteredText, sansFont } from "../../ui/canvasText";
 import { BitArray } from "../MultibitTypes";
 
 export class DLatch extends Component {
@@ -103,26 +104,19 @@ export class DLatch extends Component {
     ctx.lineWidth = this.selected ? 3 : 2;
     ctx.strokeRect(x, y, width, height);
 
+    // Short title inside the top of the box, between the D and Q labels.
+    const widthLabel =
+      Array.isArray(this.qValue) && this.qValue.length > 1 ? ` ${this.qValue.length}b` : "";
+    ctx.fillStyle = "#cfe3ec";
+    ctx.font = sansFont(8, 600);
+    drawCenteredText(ctx, `LATCH${widthLabel}`, x + width / 2, y + 8);
+
     ctx.fillStyle = "#ffffff";
-    ctx.font = "normal 12px Arial";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("D Latch", x + width / 2, y + 10);
-
-    if (Array.isArray(this.qValue) && this.qValue.length > 1) {
-      ctx.font = "9px Arial";
-      ctx.fillText(`${this.qValue.length}b`, x + width / 2, y + height - 10);
-    }
-
-    ctx.font = "10px Arial";
-
-    ctx.textAlign = "left";
-    ctx.fillText("D", x + 10, y + 20);
-    ctx.fillText("CLK", x + 10, y + 50);
-
-    ctx.textAlign = "right";
-    ctx.fillText("Q", x + width - 10, y + 20);
-    ctx.fillText("Q'", x + width - 10, y + 50);
+    ctx.font = sansFont(10, 500);
+    drawCenteredText(ctx, "D", x + 6, y + 20, undefined, "left");
+    drawCenteredText(ctx, "CLK", x + 6, y + 50, undefined, "left");
+    drawCenteredText(ctx, "Q", x + width - 6, y + 20, undefined, "right");
+    drawCenteredText(ctx, "Q'", x + width - 6, y + 50, undefined, "right");
 
     const stateX = x + width / 2;
     const stateY = y + height / 2 - 5;

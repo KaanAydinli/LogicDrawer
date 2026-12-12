@@ -13,7 +13,7 @@
     />
     <meta
       name="keywords"
-      content="logic drawer, Logic Drawer , circuit drawer, logic circuit designer, digital logic simulator, truth table generator, karnaugh map, verilog, logic gate simulator, logic circuit drawer, mantık devresi, mantık devresi simülasyonu, free logic circuit simulator, online logic circuit simulator, digital logic design, digital logic education, interactive logic circuit designer, AI logic circuit designer, AI circuit drawer, AI logic simulation, truth table, K-map, Karnaugh map, logic circuit analysis, digital logic circuits, digital logic design tool, digital logic education tool, digital logic simulation tool, interactive circuit designer, online circuit designer"
+      content="logic drawer, circuit drawer, logic circuit designer, digital logic simulator, truth table generator, karnaugh map, verilog, logic gate simulator, logic circuit drawer, free logic circuit simulator, online logic circuit simulator, digital logic design, digital logic education, interactive logic circuit designer, AI logic circuit designer, AI circuit drawer, truth table, K-map, logic circuit analysis, online circuit designer"
     />
     <link rel="canonical" href="https://logicdrawer.app/logic/" />
 
@@ -34,150 +34,78 @@
       content="Interactive AI-powered workspace for digital logic design. Features real-time simulation, truth tables, and Verilog export."
     />
     <meta name="twitter:image" content="https://logicdrawer.app/public/images/LogicDrawerImg.png" />
-
-    <link href="https://fonts.cdnfonts.com/css/minecraftia" rel="stylesheet" />
-
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
-      integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    />
   </head>
 
-  <body>
-    <div id="tutorial-modal" class="modal">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h2 id="tutorial-title">Welcome to LogicDrawer!</h2>
-          <span class="close-tutorial">&times;</span>
-        </div>
-        <div class="modal-body">
-          <div class="tutorial-navigation">
-            <button id="prev-step" disabled>Previous</button>
-            <div id="step-indicators"></div>
-            <button id="next-step">Next</button>
-          </div>
-          <div id="tutorial-content"></div>
-        </div>
-        <div class="modal-footer">
-          <label><input type="checkbox" id="dont-show-again" /> Don't show again</label>
-        </div>
-      </div>
-    </div>
-
+  <body class="theme-dark">
+    <!-- Mobile menu -->
     <div id="mobile-menu" class="mobile-menu">
       <div class="mobile-menu-header">
-        <button id="close-mobile-menu" class="close-mobile-menu">&times;</button>
         <h3>Menu</h3>
+        <button
+          id="close-mobile-menu"
+          class="icon-button close-mobile-menu"
+          aria-label="Close menu"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
       </div>
       <div class="mobile-menu-content">
-        <div class="mobile-menu-item" data-item="circuits">
-          <span>Circuits</span>
-        </div>
-        <div class="mobile-menu-item" data-item="ide">
-          <span>IDE</span>
-        </div>
         <div class="mobile-menu-item has-submenu" data-item="file">
           <span>File</span>
-          <svg
-            class="chevron-icon"
-            xmlns="http://www.w3.org/2000/svg"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <polyline points="9 18 15 12 9 6"></polyline>
+          <svg class="chevron-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 6l6 6-6 6" />
           </svg>
           <div class="mobile-submenu">
-            <div class="mobile-submenu-item" data="new">New</div>
-            <div class="mobile-submenu-item" data="load">
-              <label for="mobile-loadFile"
-                >Load
-                <input type="file" id="mobile-loadFile" accept=".json" style="display: none" />
-              </label>
-            </div>
-            <div class="mobile-submenu-item" data="save">Save</div>
-            <div class="mobile-submenu-item" data="saveas">Save as</div>
-          </div>
-        </div>
-        <div class="mobile-menu-item" data-item="ai">
-          <span>AI</span>
-        </div>
-        <div class="mobile-menu-item has-submenu" data-item="themes">
-          <span>Themes</span>
-          <svg
-            class="chevron-icon"
-            xmlns="http://www.w3.org/2000/svg"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <polyline points="9 18 15 12 9 6"></polyline>
-          </svg>
-          <div class="mobile-submenu">
-            <div class="mobile-submenu-item" data-theme="dark">Dark Mode</div>
-            <div class="mobile-submenu-item" data-theme="light">Light Mode</div>
-            <div class="mobile-submenu-item" data-theme="forest">Forest Theme</div>
-            <div class="mobile-submenu-item" data-theme="midnight">Midnight Blue</div>
+            <div class="mobile-submenu-item" data="new">New circuit</div>
+            <div class="mobile-submenu-item" data="load">Open file…</div>
+            <div class="mobile-submenu-item" data="save">Save to account…</div>
+            <div class="mobile-submenu-item" data="saveas">Download JSON</div>
           </div>
         </div>
         <div class="mobile-menu-item has-submenu" data-item="tools">
           <span>Tools</span>
-          <svg
-            class="chevron-icon"
-            xmlns="http://www.w3.org/2000/svg"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <polyline points="9 18 15 12 9 6"></polyline>
+          <svg class="chevron-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 6l6 6-6 6" />
           </svg>
           <div class="mobile-submenu">
-            <div class="mobile-submenu-item" data-tool="truthtable">Truth Table</div>
-            <div class="mobile-submenu-item" data-tool="kmap">K-Map</div>
+            <div class="mobile-submenu-item" data-tool="truthtable">Truth table</div>
+            <div class="mobile-submenu-item" data-tool="kmap">Karnaugh map</div>
             <div class="mobile-submenu-item" data-tool="screenshot">Screenshot</div>
-            <div class="mobile-submenu-item" data-tool="upload-tt">Upload Truth Table Image</div>
-            <div class="mobile-submenu-item" data-tool="upload-kmap">Upload K-Map Image</div>
+            <div class="mobile-submenu-item" data-tool="upload-tt">Truth table from image…</div>
+            <div class="mobile-submenu-item" data-tool="upload-kmap">K-map from image…</div>
           </div>
         </div>
-        <div class="mobile-menu-item" data-item="settings">
-          <span>Settings</span>
+        <div class="mobile-menu-item" data-item="circuits"><span>Circuits</span></div>
+        <div class="mobile-menu-item" data-item="ide"><span>Verilog</span></div>
+        <div class="mobile-menu-item" data-item="ai"><span>AI assistant</span></div>
+        <div class="mobile-menu-item has-submenu" data-item="themes">
+          <span>Theme</span>
+          <svg class="chevron-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 6l6 6-6 6" />
+          </svg>
+          <div class="mobile-submenu">
+            <div class="mobile-submenu-item" data-theme="dark">Dark</div>
+            <div class="mobile-submenu-item" data-theme="light">Light</div>
+          </div>
         </div>
+        <div class="mobile-menu-item" data-item="settings"><span>Settings</span></div>
         <a
           href="https://github.com/KaanAydinli/LogicDrawer/issues"
           target="_blank"
           rel="noopener noreferrer"
           class="mobile-menu-item mobile-contact-link"
         >
-          <span>Contact</span>
+          <span>Feedback</span>
         </a>
-        <div class="mobile-menu-item" data-item="signin">
-          <span>Sign In</span>
-        </div>
+        <div class="mobile-menu-item" data-item="signin"><span>Sign in</span></div>
       </div>
     </div>
+
     <div id="app">
       <div class="ai-semantic-headings">
         <h1>logic gate simulator</h1>
         <h2>logic simulator apps for logic circuits digital logic simulator software</h2>
-        <h2>
-          mantık devre simülatörü uygulamalar mantık devre simulator app digital logic simulator
-        </h2>
         <h2>logic circuit simulators free for students logic gate simulation tools</h2>
-        <h2>
-          ücretsiz mantık devresi simülatörü öğrenci logic circuit simulator free download online
-        </h2>
         <h2>Best Logic Drawer App - Design and Simulate Digital Circuits Easily</h2>
         <h2>Free and open source logic gate simulator for students and educators</h2>
         <h2>
@@ -191,1142 +119,470 @@
         <h2>logic circuit diagram maker</h2>
       </div>
 
+      <!-- Mobile header -->
       <div class="mobile-header">
-        <a href="/?from_app=true" class="mobile-logo">
-          <img
-            style="width: 50px; height: 50px"
-            src="/public/images/drawerLogo.png"
-            alt="LogicDrawer Logo"
-          />
+        <a href="/?from_app=true" class="mobile-logo" aria-label="LogicDrawer home">
+          <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4h3.5a8 8 0 0 1 0 16H10z" /><path d="M2 9h8M2 15h8" /></svg>
         </a>
         <div class="mobile-title">
-          <input type="text" class="docName" placeholder="Untitled" />
+          <input type="text" class="docName" placeholder="Untitled" aria-label="Circuit name" />
         </div>
-
-        <button id="mobile-right-menu" class="hamburger-button">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <line x1="3" y1="6" x2="21" y2="6"></line>
-            <line x1="3" y1="12" x2="21" y2="12"></line>
-            <line x1="3" y1="18" x2="21" y2="18"></line>
-          </svg>
+        <button id="mobile-right-menu" class="icon-button hamburger-button" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
         </button>
       </div>
-      <div class="docNameContainer">
-        <div class="logo">
-          <a href="/?from_app=true" style="text-decoration: none; color: inherit">
-            <span>Logic Drawer</span>
+
+      <!-- Desktop header -->
+      <header class="docNameContainer app-header">
+        <div class="header-left">
+          <a href="/?from_app=true" class="logo" aria-label="LogicDrawer home">
+            <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4h3.5a8 8 0 0 1 0 16H10z" /><path d="M2 9h8M2 15h8" /></svg>
+            <span>LogicDrawer</span>
           </a>
+
+          <nav class="buttonGroup menubar" aria-label="Main">
+            <div class="menu fileContainer" data-menu>
+              <button type="button" class="menu-trigger file" aria-haspopup="menu">File</button>
+              <div class="menu-popover file-dropdown" role="menu">
+                <button type="button" class="menu-item fileOption" data="new">New circuit</button>
+                <button type="button" class="menu-item fileOption" data="load">
+                  Open file…<kbd>Ctrl O</kbd>
+                </button>
+                <div class="menu-sep" role="separator"></div>
+                <button type="button" class="menu-item fileOption" data="save">
+                  Save to account…<kbd>Ctrl S</kbd>
+                </button>
+                <button type="button" class="menu-item fileOption" data="saveas">
+                  Download JSON<kbd>Ctrl D</kbd>
+                </button>
+              </div>
+              <input type="file" id="loadFile" accept=".json" hidden />
+            </div>
+
+            <div class="menu toolsContainer" data-menu>
+              <button type="button" class="menu-trigger tools" aria-haspopup="menu">Tools</button>
+              <div class="menu-popover tools-dropdown" role="menu">
+                <button type="button" class="menu-item tools-option" data-tool="truthtable">
+                  Truth table<kbd>T</kbd>
+                </button>
+                <button type="button" class="menu-item tools-option" data-tool="kmap">
+                  Karnaugh map<kbd>K</kbd>
+                </button>
+                <button type="button" class="menu-item tools-option" data-tool="screenshot">
+                  Screenshot<kbd>Alt S</kbd>
+                </button>
+                <div class="menu-sep" role="separator"></div>
+                <button type="button" class="menu-item tools-option" data-tool="upload-tt">
+                  Truth table from image…
+                </button>
+                <button type="button" class="menu-item tools-option" data-tool="upload-kmap">
+                  K-map from image…
+                </button>
+              </div>
+            </div>
+
+            <button type="button" class="menu-trigger storage">Circuits</button>
+            <button type="button" id="open-verilog-editor" class="menu-trigger verilog-button">
+              Verilog
+            </button>
+            <button type="button" class="menu-trigger detectButton">Detect</button>
+            <button type="button" class="menu-trigger aiLogo">AI</button>
+          </nav>
         </div>
-        <input type="text" class="docName" placeholder="Untitled" />
 
-        <div class="rightContainer">
-          <div class="buttonGroup">
-            <div class="storage">Circuits</div>
-            <div id="open-verilog-editor" class="verilog-button">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M18 6L6 18M18 18L6 6"></path>
-                <path d="M18 2h-3v4h3v3h4V2h-4z"></path>
-                <path d="M6 13H2v9h9v-4H6v-5z"></path>
-              </svg>
-              IDE
-            </div>
-            <div class="fileContainer">
-              <div class="file">File</div>
-              <div class="file-dropdown">
-                <div class="fileOption" data="new">New</div>
+        <input
+          type="text"
+          class="docName"
+          placeholder="Untitled circuit"
+          aria-label="Circuit name"
+        />
 
-                <div class="fileOption">
-                  <label for="loadFile" class="load"
-                    >Load
-                    <input type="file" id="loadFile" accept=".json" style="display: none" />
-                  </label>
-                </div>
-
-                <div class="fileOption" data="save">Save</div>
-                <div class="fileOption" data="saveas">Save as</div>
-              </div>
-            </div>
-
-            <div class="aiLogo">AI</div>
-            <div class="detectButton">Detect</div>
-
-            <div class="theme-container">
-              <div id="test" class="Theme">Themes</div>
-              <div class="theme-dropdown">
-                <div class="theme-option" data-theme="dark">Dark Mode</div>
-                <div class="theme-option" data-theme="light">Light Mode</div>
-                <div class="theme-option" data-theme="forest">Forest Theme</div>
-                <div class="theme-option" data-theme="midnight">Midnight Blue</div>
-              </div>
-            </div>
-            <div id="detection-modal" class="modal">
-              <div class="modal-content">
-                <div class="modal-header">
-                  <h2>Detect Circuit from Image</h2>
-                  <span class="close-detection">&times;</span>
-                </div>
-                <div class="modal-body">
-                  <div id="image-drop-zone" class="drop-zone">
-                    <div class="drop-zone-prompt">
-                      <i class="fas fa-cloud-upload-alt"></i>
-                      <p>Drag & drop an image here, or click to select a file</p>
-                    </div>
-                    <input
-                      type="file"
-                      id="image-file-input"
-                      accept="image/*"
-                      style="display: none"
-                    />
-                    <div
-                      id="image-preview-container"
-                      class="image-preview-container"
-                      style="display: none"
-                    >
-                      <img id="image-preview" src="#" alt="Image preview" />
-                      <button id="remove-image-button">&times;</button>
-                    </div>
-                  </div>
-                  <div class="loading-indicator-detection" style="display: none">
-                    <div class="spinner"></div>
-                    <p>Analyzing circuit...</p>
-                  </div>
-                </div>
-                <div class="modal-footer">
-                  <button id="analyze-image-button" disabled>Analyze</button>
-                </div>
-              </div>
-            </div>
-
-            <div id="save-circuit-modal" class="modal">
-              <div class="modal-content">
-                <div class="modal-header">
-                  <h2 style="font-family: &quot;Minecraftia&quot;, sans-serif">Save Circuit</h2>
-                  <span class="close-save-modal">&times;</span>
-                </div>
-                <div class="modal-body">
-                  <div class="save-modal-layout" style="display: flex; gap: 20px">
-                    <div class="save-modal-left" style="flex: 1">
-                      <div class="input-group">
-                        <label
-                          for="save-circuit-name"
-                          style="font-family: &quot;Minecraftia&quot;, sans-serif"
-                          >Circuit Name</label
-                        >
-                        <input
-                          type="text"
-                          id="save-circuit-name"
-                          placeholder="Enter circuit name"
-                          required
-                          style="
-                            width: 100%;
-                            padding: 8px;
-                            margin-bottom: 15px;
-                            border-radius: 4px;
-                            border: 1px solid #444;
-                            background: #222;
-                            color: #fff;
-                            font-family: &quot;Minecraftia&quot;, sans-serif;
-                          "
-                        />
-                      </div>
-                      <div class="input-group">
-                        <label
-                          for="save-circuit-desc"
-                          style="font-family: &quot;Minecraftia&quot;, sans-serif"
-                          >Description</label
-                        >
-                        <textarea
-                          id="save-circuit-desc"
-                          placeholder="Enter circuit description"
-                          rows="4"
-                          style="
-                            width: 100%;
-                            padding: 8px;
-                            border-radius: 4px;
-                            border: 1px solid #444;
-                            background: #222;
-                            color: #fff;
-                            resize: vertical;
-                            font-family: &quot;Minecraftia&quot;, sans-serif;
-                          "
-                        ></textarea>
-                      </div>
-                      <div class="input-group" style="margin-top: 15px">
-                        <label
-                          for="save-circuit-visibility"
-                          style="
-                            display: block;
-                            margin-bottom: 5px;
-                            color: #fff;
-                            font-family: &quot;Minecraftia&quot;, sans-serif;
-                          "
-                          >Visibility</label
-                        >
-                        <select
-                          id="save-circuit-visibility"
-                          style="
-                            width: 100%;
-                            padding: 8px;
-                            border-radius: 4px;
-                            border: 1px solid #444;
-                            background: #222;
-                            color: #fff;
-                            font-family: &quot;Minecraftia&quot;, sans-serif;
-                            cursor: pointer;
-                          "
-                        >
-                          <option value="public" selected>Public</option>
-                          <option value="private">Private</option>
-                        </select>
-                      </div>
-                    </div>
-                    <div class="save-modal-right" style="flex: 1">
-                      <label style="font-family: &quot;Minecraftia&quot;, sans-serif"
-                        >Preview</label
-                      >
-                      <div
-                        id="save-circuit-preview-container"
-                        style="
-                          width: 100%;
-                          aspect-ratio: 16/9;
-                          background: #151515;
-                          border: 1px solid #444;
-                          border-radius: 4px;
-                          display: flex;
-                          align-items: center;
-                          justify-content: center;
-                          overflow: hidden;
-                          margin-top: 5px;
-                        "
-                      >
-                        <img
-                          id="save-circuit-preview"
-                          src="#"
-                          alt="Circuit Preview"
-                          style="max-width: 100%; max-height: 100%; display: none"
-                        />
-                        <span
-                          id="save-circuit-preview-placeholder"
-                          style="color: #666; font-size: 14px"
-                          >Generating preview...</span
-                        >
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="modal-footer">
-                  <button
-                    id="cancel-save-button"
-                    style="
-                      background: transparent;
-                      color: #ccc;
-                      border: 1px solid #555;
-                      padding: 8px 16px;
-                      border-radius: 4px;
-                      cursor: pointer;
-                      margin-right: 10px;
-                      font-family: &quot;Minecraftia&quot;, sans-serif;
-                    "
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    id="confirm-save-button"
-                    style="
-                      background: #4caf50;
-                      color: white;
-                      border: none;
-                      padding: 8px 16px;
-                      border-radius: 4px;
-                      cursor: pointer;
-                      font-family: &quot;Minecraftia&quot;, sans-serif;
-                    "
-                  >
-                    Save Circuit
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div class="toolsContainer">
-              <span class="tools">Tools</span>
-              <div class="tools-dropdown">
-                <div class="tools-option" data-tool="truthtable">Truth Table</div>
-                <div class="tools-option" data-tool="kmap">K-Map</div>
-                <div class="tools-option" data-tool="screenshot">Screenshot</div>
-                <div class="tools-option" data-tool="upload-tt">Upload Truth Table Image</div>
-                <div class="tools-option" data-tool="upload-kmap">Upload K-Map Image</div>
-              </div>
-            </div>
-            <span class="nav-divider">|</span>
-            <a
-              id="contact-button"
-              href="https://github.com/KaanAydinli/LogicDrawer/issues"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="contact-button"
-            >
-              Feedback
-            </a>
-            <span class="nav-divider">|</span>
-            <div class="settings-icon">
-              <i class="fa-solid fa-gear" style="font-size: 24px"></i>
-            </div>
-          </div>
+        <div class="rightContainer header-right">
+          <a
+            id="contact-button"
+            href="https://github.com/KaanAydinli/LogicDrawer/issues"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="menu-trigger contact-button"
+          >
+            Feedback
+          </a>
+          <button
+            type="button"
+            class="icon-button settings-icon"
+            aria-label="Settings"
+            title="Settings"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+              />
+            </svg>
+          </button>
         </div>
-      </div>
+      </header>
 
       <div class="main-container">
         <div class="side">
-          <div class="sidebar">
-            <div class="component-group">
-              <div class="component-group-title">Input Controls</div>
+          <aside class="sidebar" aria-label="Components">
+            <section class="component-group">
+              <h2 class="component-group-title">Inputs</h2>
               <div class="component-list">
-                <div class="component" data-type="constant0">
-                  <div class="component-icon low-constant">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
+                <div class="component" data-type="constant0" title="Low constant (0)">
+                  <div class="component-icon">
+                    <svg viewBox="0 0 24 24">
                       <rect x="4" y="4" width="16" height="16" rx="2" />
-                      <text
-                        x="9.5"
-                        y="16.5"
-                        font-size="16"
-                        font-family="Minecraftia"
-                        fill="currentColor"
-                        stroke="none"
-                      >
-                        0
-                      </text>
+                      <text x="12" y="12.5" class="icon-glyph">0</text>
                     </svg>
                   </div>
-                  <div class="component-label">Low Constant</div>
+                  <div class="component-label">Low</div>
                 </div>
-                <div class="component" data-type="constant1">
-                  <div class="component-icon high-constant">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      height="60"
-                      width="60"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
+                <div class="component" data-type="constant1" title="High constant (1)">
+                  <div class="component-icon">
+                    <svg viewBox="0 0 24 24">
                       <rect x="4" y="4" width="16" height="16" rx="2" />
-                      <text x="9.5" y="16.5" font-size="16" fill="currentColor" stroke="none">
-                        1
-                      </text>
+                      <text x="12" y="12.5" class="icon-glyph">1</text>
                     </svg>
                   </div>
-                  <div class="component-label">High Constant</div>
+                  <div class="component-label">High</div>
                 </div>
-
-                <div class="component" data-type="multibit">
-                  <div class="component-icon multibit">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="60"
-                      height="60"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
+                <div class="component" data-type="multibit" title="Multi-bit input">
+                  <div class="component-icon">
+                    <svg viewBox="0 0 24 24">
                       <rect x="2" y="4" width="14" height="16" rx="2" />
-                      <text x="6" y="12" font-size="8" fill="currentColor" stroke="none">01</text>
-                      <text x="5.5" y="18" font-size="8" fill="currentColor" stroke="none">10</text>
-                      <line x1="16" y1="8" x2="22" y2="8" />
-                      <line x1="16" y1="12" x2="22" y2="12" />
-                      <line x1="16" y1="16" x2="22" y2="16" />
+                      <text x="9" y="9.5" class="icon-glyph icon-glyph-sm">01</text>
+                      <text x="9" y="15.5" class="icon-glyph icon-glyph-sm">10</text>
+                      <path d="M16 8h6M16 12h6M16 16h6" />
                     </svg>
                   </div>
-                  <div class="component-label">MultiBit</div>
+                  <div class="component-label">Multi-bit</div>
                 </div>
-
-                <div class="component" data-type="toggle">
-                  <div class="component-icon toggle">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      width="60"
-                      height="60"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <rect x="2" y="8" width="20" height="12" rx="5" ry="5" />
-
-                      <circle
-                        stroke-width="1.5"
-                        cx="8"
-                        cy="14"
-                        r="3.5"
-                        stroke="currentColor"
-                        fill="none"
-                      />
+                <div class="component" data-type="toggle" title="Toggle switch">
+                  <div class="component-icon">
+                    <svg viewBox="0 0 24 24">
+                      <rect x="2" y="7" width="20" height="10" rx="5" />
+                      <circle cx="7.5" cy="12" r="2.5" />
                     </svg>
                   </div>
-                  <div class="component-label">Toggle Switch</div>
+                  <div class="component-label">Switch</div>
                 </div>
-                <div class="component" data-type="button">
-                  <div class="component-icon buttonPush">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      width="60"
-                      height="60"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <circle cx="12" cy="12" r="10" />
-                      <circle cx="12" cy="12" r="4" fill="currentColor" />
-                      <line x1="2" y1="12" x2="22" y2="12" />
+                <div class="component" data-type="button" title="Push button">
+                  <div class="component-icon">
+                    <svg viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="9" />
+                      <circle cx="12" cy="12" r="4" class="icon-fill" />
                     </svg>
                   </div>
                   <div class="component-label">Button</div>
                 </div>
-                <div class="component" data-type="clock">
-                  <div class="component-icon clock">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      width="60"
-                      height="60"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <path d="M2 6h4v6h4v-6h4v6h4v-6h4" />
-                      <line x1="2" y1="18" x2="22" y2="18" />
-                    </svg>
+                <div class="component" data-type="clock" title="Clock">
+                  <div class="component-icon">
+                    <svg viewBox="0 0 24 24"><path d="M2 16h3V8h5v8h4V8h5v8h3" /></svg>
                   </div>
                   <div class="component-label">Clock</div>
                 </div>
               </div>
-            </div>
+            </section>
 
-            <div class="component-group">
-              <div class="component-group-title">Output Controls</div>
+            <section class="component-group">
+              <h2 class="component-group-title">Outputs</h2>
               <div class="component-list">
-                <div class="component" data-type="light-bulb">
-                  <div class="component-icon light-bulb">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      width="60"
-                      height="60"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <path d="M9 18h6" />
-                      <path
-                        d="M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V17a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7z"
-                      />
-                    </svg>
-                  </div>
-                  <div class="component-label">Light Bulb</div>
-                </div>
-                <div class="component" data-type="hex">
-                  <div class="component-icon hex">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="60"
-                      height="60"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <rect x="4" y="4" width="16" height="16" rx="2" />
-                      <text
-                        x="9.5"
-                        y="16.5"
-                        font-family="Minecraftia"
-                        font-size="16"
-                        fill="currentColor"
-                        stroke="none"
-                        stroke-width="0.5"
-                      >
-                        A
-                      </text>
-                    </svg>
-                  </div>
-                  <div class="component-label">Hexadecimal Digit</div>
-                </div>
-
-                <div class="component" data-type="smartdisplay">
+                <div class="component" data-type="light-bulb" title="Light bulb">
                   <div class="component-icon">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="60"
-                      height="60"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <rect x="2" y="4" width="20" height="16" rx="2" />
-                      <line x1="2" y1="10" x2="22" y2="10" stroke-width="1" />
-                      <text x="6" y="9" font-size="7" fill="currentColor" stroke="none">SMART</text>
-                      <text x="5" y="17" font-size="8" fill="currentColor" stroke="none">
-                        10101
-                      </text>
-                    </svg>
-                  </div>
-                  <div class="component-label">Smart Display</div>
-                </div>
-
-                <div class="component" data-type="led">
-                  <div class="component-icon led">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="60"
-                      height="60"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <!-- Daha ince LED üst kısım (rounded rectangle) -->
+                    <svg viewBox="0 0 24 24">
+                      <path d="M9 21h6M10 17h4" />
                       <path
-                        d="M9 4 Q9 2 9 2 L15 2 Q15 2 15 4 L15 12 Q15 14 15 14 L9 14 Q9 14 9 12 Z"
+                        d="M12 3a6 6 0 0 1 6 6c0 2.2-1.2 3.8-2.6 5-.6.5-.9 1.2-.9 2v1h-5v-1c0-.8-.3-1.5-.9-2C7.2 12.8 6 11.2 6 9a6 6 0 0 1 6-6z"
                       />
-
-                      <!-- LED gövde/taban -->
-                      <path d="M8 14 L8 16 L16 16 L16 14" />
-
-                      <!-- Üç pin/bacak -->
-                      <line x1="9" y1="16" x2="9" y2="22" />
-                      <line x1="12" y1="16" x2="12" y2="22" />
-                      <line x1="15" y1="16" x2="15" y2="22" />
-
-                      <!-- Pin etiketleri (RGB) -->
-                      <text x="8" y="20" font-size="3" fill="currentColor" stroke="none">R</text>
-                      <text x="11" y="20" font-size="3" fill="currentColor" stroke="none">G</text>
-                      <text x="14" y="20" font-size="3" fill="currentColor" stroke="none">B</text>
                     </svg>
                   </div>
-                  <div class="component-label">LED</div>
+                  <div class="component-label">Bulb</div>
+                </div>
+                <div class="component" data-type="hex" title="Hexadecimal digit">
+                  <div class="component-icon">
+                    <svg viewBox="0 0 24 24">
+                      <rect x="4" y="4" width="16" height="16" rx="2" />
+                      <text x="12" y="12.5" class="icon-glyph">A</text>
+                    </svg>
+                  </div>
+                  <div class="component-label">Hex digit</div>
+                </div>
+                <div class="component" data-type="smartdisplay" title="Smart display">
+                  <div class="component-icon">
+                    <svg viewBox="0 0 24 24">
+                      <rect x="2" y="4" width="20" height="16" rx="2" />
+                      <path d="M2 9h20" />
+                      <text x="12" y="15" class="icon-glyph icon-glyph-sm">1010</text>
+                    </svg>
+                  </div>
+                  <div class="component-label">Display</div>
+                </div>
+                <div class="component" data-type="led" title="RGB LED">
+                  <div class="component-icon">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M8 13V8a4 4 0 0 1 8 0v5" />
+                      <path d="M6 13h12" />
+                      <path d="M9 13v8M12 13v8M15 13v8" />
+                    </svg>
+                  </div>
+                  <div class="component-label">RGB LED</div>
                 </div>
               </div>
-            </div>
-            <div class="component-group">
-              <div class="component-group-title">Logic Gates</div>
+            </section>
+
+            <section class="component-group">
+              <h2 class="component-group-title">Gates</h2>
               <div class="component-list">
-                <div class="component" data-type="buffer">
-                  <div class="component-icon buffer">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="60"
-                      height="60"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <path d="M4 6v12l12-6z" />
-                      <line x1="20" y1="12" x2="16" y2="12" />
+                <div class="component" data-type="buffer" title="Buffer">
+                  <div class="component-icon">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M5 5v14l12-7z" />
+                      <path d="M1 12h4M17 12h6" />
                     </svg>
                   </div>
                   <div class="component-label">Buffer</div>
                 </div>
-                <div class="component" data-type="not">
-                  <div class="component-icon not">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="60"
-                      height="60"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <path d="M4 6v12l12-6z" />
-                      <circle cx="20" cy="12" r="2" />
-                      <line x1="22" y1="12" x2="20" y2="12" />
+                <div class="component" data-type="not" title="NOT gate">
+                  <div class="component-icon">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M4 5v14l11-7z" />
+                      <circle cx="17.5" cy="12" r="2.2" />
+                      <path d="M1 12h3M19.7 12H23" />
                     </svg>
                   </div>
-                  <div class="component-label">NOT Gate</div>
+                  <div class="component-label">NOT</div>
                 </div>
-                <div class="component" data-type="and">
-                  <div class="component-icon and">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="60"
-                      height="60"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <path d="M4 6h8a8 8 0 0 1 8 8v0a8 8 0 0 1-8 8h-8z" />
-                      <line x1="4" y1="10" x2="1" y2="10" />
-                      <line x1="4" y1="18" x2="1" y2="18" />
-                      <line x1="20" y1="14" x2="23" y2="14" />
+                <div class="component" data-type="and" title="AND gate">
+                  <div class="component-icon">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M5 5h6a7 7 0 0 1 0 14H5z" />
+                      <path d="M1 9h4M1 15h4M18 12h5" />
                     </svg>
                   </div>
-                  <div class="component-label">AND Gate</div>
+                  <div class="component-label">AND</div>
                 </div>
-                <div class="component" data-type="nand">
-                  <div class="component-icon nand">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="60"
-                      height="60"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <path d="M4 6h8a8 8 0 0 1 8 8v0a8 8 0 0 1-8 8h-8z" />
-                      <circle cx="22" cy="14" r="2" />
-                      <line x1="4" y1="10" x2="1" y2="10" />
-                      <line x1="4" y1="18" x2="1" y2="18" />
+                <div class="component" data-type="nand" title="NAND gate">
+                  <div class="component-icon">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M4 5h5a7 7 0 0 1 0 14H4z" />
+                      <circle cx="18.2" cy="12" r="2.2" />
+                      <path d="M1 9h3M1 15h3M20.4 12H23" />
                     </svg>
                   </div>
-                  <div class="component-label">NAND Gate</div>
+                  <div class="component-label">NAND</div>
                 </div>
-                <div class="component" data-type="or">
-                  <div class="component-icon or">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="60"
-                      height="60"
-                      viewBox="0 0 24 24"
-                      width="60px"
-                      height="60px"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <path d="M4 4C4 4 4 20 4 20C8 20 14 18 18 12C14 6 8 4 4 4Z" />
-                      <line x1="1" y1="8" x2="4" y2="8" />
-                      <line x1="1" y1="16" x2="4" y2="16" />
-                      <line x1="18" y1="12" x2="23" y2="12" />
+                <div class="component" data-type="or" title="OR gate">
+                  <div class="component-icon">
+                    <svg viewBox="0 0 24 24">
+                      <path
+                        d="M4 5c1.8 2 2.5 4.4 2.5 7S5.8 17 4 19c5.5 0 10-2 13-7-3-5-7.5-7-13-7z"
+                      />
+                      <path d="M1 9h5M1 15h5M17 12h6" />
                     </svg>
                   </div>
-                  <div class="component-label">OR Gate</div>
+                  <div class="component-label">OR</div>
                 </div>
-                <div class="component" data-type="nor">
-                  <div class="component-icon nor">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="60"
-                      height="60"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <path d="M4 4C4 4 4 20 4 20C8 20 14 18 18 12C14 6 8 4 4 4Z" />
-                      <circle cx="20" cy="12" r="2" />
-                      <line x1="1" y1="8" x2="4" y2="8" />
-                      <line x1="1" y1="16" x2="4" y2="16" />
-                      <line x1="22" y1="12" x2="23" y2="12" />
+                <div class="component" data-type="nor" title="NOR gate">
+                  <div class="component-icon">
+                    <svg viewBox="0 0 24 24">
+                      <path
+                        d="M3 5c1.8 2 2.5 4.4 2.5 7S4.8 17 3 19c5.2 0 9.2-2 12-7-2.8-5-6.8-7-12-7z"
+                      />
+                      <circle cx="17.2" cy="12" r="2.2" />
+                      <path d="M1 9h4M1 15h4M19.4 12H23" />
                     </svg>
                   </div>
-                  <div class="component-label">NOR Gate</div>
+                  <div class="component-label">NOR</div>
                 </div>
-                <div class="component" data-type="xor">
-                  <div class="component-icon xor">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="60"
-                      height="60"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <path d="M4 4C4 4 4 20 4 20C8 20 14 18 18 12C14 6 8 4 4 4Z" />
-                      <path d="M1 4C1.5 8 2 9 2 12C2 15 1.5 16 1 20" />
-                      <line x1="0" y1="8" x2="1" y2="8" />
-                      <line x1="0" y1="16" x2="1" y2="16" />
-                      <line x1="18" y1="12" x2="23" y2="12" />
+                <div class="component" data-type="xor" title="XOR gate">
+                  <div class="component-icon">
+                    <svg viewBox="0 0 24 24">
+                      <path
+                        d="M6 5c1.8 2 2.5 4.4 2.5 7S7.8 17 6 19c5.2 0 9-2 12-7-3-5-6.8-7-12-7z"
+                      />
+                      <path d="M3 5c1.8 2 2.5 4.4 2.5 7S4.8 17 3 19" />
+                      <path d="M1 9h3.6M1 15h3.6M18 12h5" />
                     </svg>
                   </div>
-                  <div class="component-label">XOR Gate</div>
+                  <div class="component-label">XOR</div>
                 </div>
-                <div class="component" data-type="xnor">
-                  <div class="component-icon xnor">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="60"
-                      height="60"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <path d="M4 4C4 4 4 20 4 20C8 20 14 18 18 12C14 6 8 4 4 4Z" />
-                      <path d="M1 4C1.5 8 2 9 2 12C2 15 1.5 16 1 20" />
-                      <circle cx="20" cy="12" r="2" />
-                      <line x1="0" y1="8" x2="1" y2="8" />
-                      <line x1="0" y1="16" x2="1" y2="16" />
-                      <line x1="22" y1="12" x2="23" y2="12" />
+                <div class="component" data-type="xnor" title="XNOR gate">
+                  <div class="component-icon">
+                    <svg viewBox="0 0 24 24">
+                      <path
+                        d="M5 5c1.8 2 2.5 4.4 2.5 7S6.8 17 5 19c4.8 0 8.2-2 11-7-2.8-5-6.2-7-11-7z"
+                      />
+                      <path d="M2.2 5c1.8 2 2.5 4.4 2.5 7S4 17 2.2 19" />
+                      <circle cx="18.2" cy="12" r="2.2" />
+                      <path d="M20.4 12H23" />
                     </svg>
                   </div>
-                  <div class="component-label">XNOR Gate</div>
+                  <div class="component-label">XNOR</div>
                 </div>
               </div>
-            </div>
+            </section>
 
-            <div class="component-group">
-              <div class="component-group-title">Combinational Circuits</div>
+            <section class="component-group">
+              <h2 class="component-group-title">Combinational</h2>
               <div class="component-list">
-                <div class="component" data-type="mux2">
-                  <div class="component-icon mux2">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="60"
-                      height="60"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <path d="M4 4l8 4v8l-8 4z" />
-                      <line x1="12" y1="12" x2="20" y2="12" />
-                      <line x1="4" y1="8" x2="1" y2="8" />
-                      <line x1="4" y1="16" x2="1" y2="16" />
-                      <line x1="8" y1="0" x2="8" y2="6" />
+                <div class="component" data-type="mux2" title="2:1 multiplexer">
+                  <div class="component-icon">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M6 3l10 4v10L6 21z" />
+                      <path d="M2 9h4M2 15h4M16 12h6M11 1v4" />
                     </svg>
                   </div>
-                  <div class="component-label">2:1 MUX</div>
+                  <div class="component-label">MUX 2:1</div>
                 </div>
-
-                <div class="component" data-type="mux4">
-                  <div class="component-icon mux4">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="60"
-                      height="60"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <path d="M4 2l8 4v12l-8 4z" />
-                      <line x1="12" y1="12" x2="20" y2="12" />
-                      <line x1="4" y1="6" x2="1" y2="6" />
-                      <line x1="4" y1="10" x2="1" y2="10" />
-                      <line x1="4" y1="14" x2="1" y2="14" />
-                      <line x1="4" y1="18" x2="1" y2="18" />
-                      <line x1="11" y1="0" x2="11" y2="5" />
-                      <line x1="7" y1="0" x2="7" y2="4" />
+                <div class="component" data-type="mux4" title="4:1 multiplexer">
+                  <div class="component-icon">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M6 2l10 4v12L6 22z" />
+                      <path d="M2 7h4M2 10.5h4M2 14h4M2 17.5h4M16 12h6M9 0v3.2M13 0v4.8" />
                     </svg>
                   </div>
-                  <div class="component-label">4:1 MUX</div>
+                  <div class="component-label">MUX 4:1</div>
                 </div>
-
-                <div class="component" data-type="halfadder">
-                  <div class="component-icon halfadder">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="60"
-                      height="60"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <path d="M4 4L18 2v20L4 20z" />
-
-                      <line x1="0" y1="8" x2="4" y2="8" />
-                      <line x1="0" y1="16" x2="4" y2="16" />
-
-                      <line x1="18" y1="8" x2="24" y2="8" />
-                      <line x1="18" y1="16" x2="24" y2="16" />
-
-                      <text x="0" y="6" font-size="4" fill="currentColor" stroke="none">A</text>
-                      <text x="0" y="14" font-size="4" fill="currentColor" stroke="none">B</text>
-                      <text x="21" y="6" font-size="4" fill="currentColor" stroke="none">Sum</text>
-                      <text x="21" y="14" font-size="4" fill="currentColor" stroke="none">
-                        Cout
-                      </text>
+                <div class="component" data-type="halfadder" title="Half adder">
+                  <div class="component-icon">
+                    <svg viewBox="0 0 24 24">
+                      <rect x="5" y="3" width="14" height="18" rx="1.5" />
+                      <path d="M1 8h4M1 16h4M19 8h4M19 16h4" />
+                      <text x="12" y="12.5" class="icon-glyph icon-glyph-sm">HA</text>
                     </svg>
                   </div>
-                  <div class="component-label">Half Adder</div>
+                  <div class="component-label">Half adder</div>
                 </div>
-
-                <div class="component" data-type="fulladder">
-                  <div class="component-icon fulladder">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="60"
-                      height="60"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <path d="M7 2L18 2v20L7 22z" />
-
-                      <line x1="3" y1="6" x2="6" y2="6" />
-                      <line x1="3" y1="12" x2="6" y2="12" />
-                      <line x1="3" y1="18" x2="6" y2="18" />
-
-                      <line x1="18" y1="8" x2="24" y2="8" />
-                      <line x1="18" y1="16" x2="24" y2="16" />
-
-                      <text x="0" y="5" font-size="4" fill="currentColor" stroke="none">A</text>
-                      <text x="0" y="11" font-size="4" fill="currentColor" stroke="none">B</text>
-                      <text x="0" y="17" font-size="4" fill="currentColor" stroke="none">Ci</text>
-                      <text x="21" y="5" font-size="4" fill="currentColor" stroke="none">S</text>
-                      <text x="21" y="14" font-size="4" fill="currentColor" stroke="none">Co</text>
+                <div class="component" data-type="fulladder" title="Full adder">
+                  <div class="component-icon">
+                    <svg viewBox="0 0 24 24">
+                      <rect x="5" y="3" width="14" height="18" rx="1.5" />
+                      <path d="M1 7h4M1 12h4M1 17h4M19 8h4M19 16h4" />
+                      <text x="12" y="12.5" class="icon-glyph icon-glyph-sm">FA</text>
                     </svg>
                   </div>
-                  <div class="component-label">Full Adder</div>
+                  <div class="component-label">Full adder</div>
                 </div>
-
-                <div class="component" data-type="halfsubtractor">
-                  <div class="component-icon halfsubtractor">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="60"
-                      height="60"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <path d="M4 4L18 2v20L4 20z" />
-
-                      <line x1="0" y1="8" x2="4" y2="8" />
-                      <line x1="0" y1="16" x2="4" y2="16" />
-
-                      <line x1="18" y1="8" x2="24" y2="8" />
-                      <line x1="18" y1="16" x2="24" y2="16" />
-
-                      <text x="0" y="6" font-size="4" fill="currentColor" stroke="none">A</text>
-                      <text x="0" y="14" font-size="4" fill="currentColor" stroke="none">B</text>
-                      <text x="21" y="6" font-size="4" fill="currentColor" stroke="none">D</text>
-                      <text x="21" y="14" font-size="4" fill="currentColor" stroke="none">Bo</text>
+                <div class="component" data-type="halfsubtractor" title="Half subtractor">
+                  <div class="component-icon">
+                    <svg viewBox="0 0 24 24">
+                      <rect x="5" y="3" width="14" height="18" rx="1.5" />
+                      <path d="M1 8h4M1 16h4M19 8h4M19 16h4" />
+                      <text x="12" y="12.5" class="icon-glyph icon-glyph-sm">HS</text>
                     </svg>
                   </div>
-                  <div class="component-label">Half Subtractor</div>
+                  <div class="component-label">Half sub.</div>
                 </div>
-
-                <div class="component" data-type="fullsubtractor">
-                  <div class="component-icon fullsubtractor">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="60"
-                      height="60"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <path d="M7 2L18 2v20L7 22z" />
-
-                      <line x1="3" y1="6" x2="6" y2="6" />
-                      <line x1="3" y1="12" x2="6" y2="12" />
-                      <line x1="3" y1="18" x2="6" y2="18" />
-
-                      <line x1="18" y1="8" x2="24" y2="8" />
-                      <line x1="18" y1="16" x2="24" y2="16" />
-
-                      <text x="0" y="5" font-size="4" fill="currentColor" stroke="none">A</text>
-                      <text x="0" y="11" font-size="4" fill="currentColor" stroke="none">B</text>
-                      <text x="0" y="17" font-size="4" fill="currentColor" stroke="none">Bi</text>
-                      <text x="21" y="5" font-size="4" fill="currentColor" stroke="none">Di</text>
-                      <text x="21" y="14" font-size="4" fill="currentColor" stroke="none">Bo</text>
+                <div class="component" data-type="fullsubtractor" title="Full subtractor">
+                  <div class="component-icon">
+                    <svg viewBox="0 0 24 24">
+                      <rect x="5" y="3" width="14" height="18" rx="1.5" />
+                      <path d="M1 7h4M1 12h4M1 17h4M19 8h4M19 16h4" />
+                      <text x="12" y="12.5" class="icon-glyph icon-glyph-sm">FS</text>
                     </svg>
                   </div>
-                  <div class="component-label">Full Subtractor</div>
+                  <div class="component-label">Full sub.</div>
                 </div>
-
-                <div class="component" data-type="decoder">
-                  <div class="component-icon decoder">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="60"
-                      height="60"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <path d="M16 2L4 6v12l12 4z" />
-                      <line x1="0" y1="8" x2="4" y2="8" />
-                      <line x1="0" y1="16" x2="4" y2="16" />
-                      <line x1="16" y1="6" x2="20" y2="6" />
-                      <line x1="16" y1="10" x2="20" y2="10" />
-                      <line x1="16" y1="14" x2="20" y2="14" />
-                      <line x1="16" y1="18" x2="20" y2="18" />
+                <div class="component" data-type="decoder" title="Decoder">
+                  <div class="component-icon">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M17 2L7 6v12l10 4z" />
+                      <path d="M2 9h5M2 15h5M17 6h5M17 10h5M17 14h5M17 18h5" />
                     </svg>
                   </div>
                   <div class="component-label">Decoder</div>
                 </div>
               </div>
-            </div>
+            </section>
 
-            <div class="component-group">
-              <div class="component-group-title">Sequential</div>
+            <section class="component-group">
+              <h2 class="component-group-title">Sequential</h2>
               <div class="component-list">
-                <div class="component" data-type="dlatch">
-                  <div class="component-icon dlatch">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="60"
-                      height="60"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <rect x="6" y="4" width="12" height="16" rx="1" />
-                      <line x1="1" y1="8" x2="6" y2="8" />
-                      <text
-                        x="1"
-                        y="6"
-                        font-size="4"
-                        fill="currentColor"
-                        stroke="none"
-                        stroke-width="0.5"
-                      >
-                        D
-                      </text>
-                      <line x1="1" y1="16" x2="6" y2="16" />
-                      <path d="M3 15 L4 16 L3 17" fill="none" />
-                      <line x1="18" y1="8" x2="23" y2="8" />
-                      <text
-                        x="20"
-                        y="6"
-                        font-size="4"
-                        fill="currentColor"
-                        stroke="none"
-                        stroke-width="0.5"
-                      >
-                        Q
-                      </text>
-                      <line x1="18" y1="16" x2="23" y2="16" />
-                      <text
-                        x="20"
-                        y="14.5"
-                        font-size="4"
-                        fill="currentColor"
-                        stroke="none"
-                        stroke-width="0.5"
-                      >
-                        Q̄
-                      </text>
+                <div class="component" data-type="dlatch" title="D latch">
+                  <div class="component-icon">
+                    <svg viewBox="0 0 24 24">
+                      <rect x="6" y="3" width="12" height="18" rx="1.5" />
+                      <path d="M1 8h5M1 16h5M18 8h5M18 16h5" />
+                      <text x="12" y="12.5" class="icon-glyph icon-glyph-sm">D</text>
                     </svg>
                   </div>
-                  <div class="component-label">D-Latch</div>
+                  <div class="component-label">D latch</div>
                 </div>
-                <div class="component" data-type="dflipflop">
-                  <div class="component-icon dflipflop">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="60"
-                      height="60"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <rect x="6" y="4" width="12" height="16" rx="1" />
-                      <line x1="1" y1="8" x2="6" y2="8" />
-                      <text
-                        x="1"
-                        y="6"
-                        font-size="4"
-                        fill="currentColor"
-                        stroke="none"
-                        stroke-width="0.5"
-                      >
-                        D
-                      </text>
-                      <line x1="1" y1="16" x2="6" y2="16" />
-                      <path d="M3 15 L4 16 L3 17" fill="none" />
-                      <line x1="18" y1="8" x2="23" y2="8" />
-                      <text
-                        x="20"
-                        y="6"
-                        font-size="4"
-                        fill="currentColor"
-                        stroke="none"
-                        stroke-width="0.5"
-                      >
-                        Q
-                      </text>
-                      <line x1="18" y1="16" x2="23" y2="16" />
-                      <text
-                        x="20"
-                        y="14.5"
-                        font-size="4"
-                        fill="currentColor"
-                        stroke="none"
-                        stroke-width="0.5"
-                      >
-                        Q̄
-                      </text>
-                      <line
-                        x1="6"
-                        y1="12"
-                        x2="18"
-                        y2="12"
-                        stroke-width="1"
-                        stroke-dasharray="1,1"
-                      />
+                <div class="component" data-type="dflipflop" title="D flip-flop">
+                  <div class="component-icon">
+                    <svg viewBox="0 0 24 24">
+                      <rect x="6" y="3" width="12" height="18" rx="1.5" />
+                      <path d="M1 8h5M1 16h5M18 8h5M18 16h5" />
+                      <path d="M6 14l3 2-3 2" />
+                      <text x="12" y="10" class="icon-glyph icon-glyph-sm">D</text>
                     </svg>
                   </div>
-                  <div class="component-label">D Flip-Flop</div>
+                  <div class="component-label">D flip-flop</div>
                 </div>
               </div>
-            </div>
-            <div class="component-group">
-              <div class="component-group-title">Other</div>
+            </section>
+
+            <section class="component-group">
+              <h2 class="component-group-title">Annotation</h2>
               <div class="component-list">
-                <div class="component" data-type="text">
-                  <div class="component-icon text">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="60"
-                      height="60"
-                      viewBox="0 0 24 24"
-                      height="60"
-                      width="60"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <rect x="2" y="4" width="20" height="16" rx="2" />
-                      <text
-                        x="5"
-                        y="15"
-                        font-size="10"
-                        fill="currentColor"
-                        stroke="none"
-                        stroke-width="0.5"
-                      >
-                        Text
-                      </text>
-                    </svg>
+                <div class="component" data-type="text" title="Text label">
+                  <div class="component-icon">
+                    <svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6" /></svg>
                   </div>
                   <div class="component-label">Text</div>
                 </div>
-
-                <div class="component" data-type="state">
-                  <div class="component-icon state">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="60"
-                      height="60"
-                      viewBox="0 0 24 24"
-                      width="60"
-                      height="60"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <circle cx="12" cy="12" r="10" />
-                    </svg>
+                <div class="component" data-type="state" title="State (for state diagrams)">
+                  <div class="component-icon">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /></svg>
                   </div>
                   <div class="component-label">State</div>
                 </div>
               </div>
-            </div>
-          </div>
+            </section>
+          </aside>
           <div class="sidebar-header">
-            <div class="closeSide">&lt;</div>
+            <button
+              type="button"
+              class="closeSide"
+              aria-label="Toggle component panel"
+              title="Toggle panel"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+            </button>
           </div>
         </div>
 
+        <!-- Verilog editor -->
         <div id="verilog-editor-container" class="verilog-editor-container">
-          <div class="verilog-editor-panel">
+          <div
+            class="verilog-editor-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Verilog editor"
+          >
             <div class="verilog-editor-header">
-              <h3>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
+              <h3>Verilog</h3>
+              <div class="ide-toolbar">
+                <button id="import-code" class="btn" title="Import a .v file">Import</button>
+                <button id="export-code" class="btn" title="Download as .v">Export</button>
+                <button
+                  id="run-code"
+                  class="btn btn-primary"
+                  title="Build the circuit from this code"
                 >
-                  <polyline points="16 18 22 12 16 6"></polyline>
-                  <polyline points="8 6 2 12 8 18"></polyline>
-                </svg>
-                Verilog IDE
-              </h3>
-              <button id="close-verilog-editor" class="close-verilog-button">&times;</button>
-            </div>
-            <div class="ide-toolbar">
-              <div class="ide-toolbar-group">
-                <button id="import-code" class="ide-btn" title="Import Verilog">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                  >
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                    <polyline points="17 8 12 3 7 8"></polyline>
-                    <line x1="12" y1="3" x2="12" y2="15"></line>
-                  </svg>
-                  <span>Import</span>
+                  Build circuit
                 </button>
-                <button id="export-code" class="ide-btn" title="Export Verilog">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                  >
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                    <polyline points="7 10 12 15 17 10"></polyline>
-                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                <button
+                  id="close-verilog-editor"
+                  class="icon-button close-verilog-button"
+                  aria-label="Close"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
                   </svg>
-                  <span>Export</span>
                 </button>
               </div>
-              <button id="run-code" class="ide-btn ide-btn-primary" title="Run Code">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                >
-                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                </svg>
-                <span>Run</span>
-              </button>
             </div>
             <div class="verilog-editor-content">
               <div id="verilog-line-numbers" class="line-numbers"></div>
@@ -1343,6 +599,7 @@
                   autocomplete="off"
                   autocorrect="off"
                   autocapitalize="off"
+                  aria-label="Verilog source"
                 ></textarea>
               </div>
             </div>
@@ -1350,27 +607,60 @@
               <span class="statusbar-item">Verilog HDL</span>
               <span class="statusbar-item" id="cursor-position">Ln 1, Col 1</span>
             </div>
-            <input
-              type="file"
-              id="verilog-file-input"
-              accept=".v,.vh,.sv,.svh"
-              style="display: none"
-            />
+            <input type="file" id="verilog-file-input" accept=".v,.vh,.sv,.svh" hidden />
           </div>
         </div>
-        <div id="settings-panel" class="settings-panel">
+
+        <!-- Settings -->
+        <div
+          id="settings-panel"
+          class="settings-panel"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="settings-title"
+        >
           <div class="settings-header">
-            <h3>Settings</h3>
-            <button id="close-settings" class="close-settings-button">×</button>
+            <h3 id="settings-title">Settings</h3>
+            <button
+              id="close-settings"
+              class="icon-button close-settings-button"
+              aria-label="Close"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
           </div>
 
           <div class="settings-content">
             <div class="settings-section">
-              <h4>Display Settings</h4>
+              <h4>Display</h4>
 
-              <!-- Update your settings items to remove the "for" attribute from labels -->
               <div class="setting-item">
-                <label>Show Minimap</label>
+                <label for="theme-select">Theme</label>
+                <select id="theme-select">
+                  <option value="dark" selected>Dark</option>
+                  <option value="light">Light</option>
+                </select>
+              </div>
+
+              <div class="setting-item">
+                <label for="canvasBackground">Canvas color</label>
+                <select id="canvasBackground">
+                  <option value="#1e1e1e" selected>Graphite</option>
+                  <option value="#141414">Black</option>
+                  <option value="#f0f5f9">Light</option>
+                </select>
+              </div>
+
+              <div class="setting-item">
+                <label for="show-grid">Grid</label>
+                <div class="toggle-switch">
+                  <input class="grid" type="checkbox" id="show-grid" checked />
+                  <span class="toggle-slider"></span>
+                </div>
+              </div>
+
+              <div class="setting-item">
+                <label for="show-minimap">Minimap</label>
                 <div class="toggle-switch">
                   <input class="mini" type="checkbox" id="show-minimap" checked />
                   <span class="toggle-slider"></span>
@@ -1378,110 +668,91 @@
               </div>
 
               <div class="setting-item">
-                <label>Minimap Size</label>
+                <label for="minimap-size">Minimap size</label>
                 <select id="minimap-size">
                   <option value="small">Small</option>
                   <option value="medium" selected>Medium</option>
                   <option value="large">Large</option>
                 </select>
               </div>
-
-              <div class="setting-item">
-                <label>Canvas Color</label>
-                <select id="canvasBackground">
-                  <option value="#181818" selected>Dark</option>
-                  <option value="#f0f5f9">Light</option>
-                  <option value="#021e14">Forest</option>
-                  <option value="#0f2027">Midnight</option>
-                </select>
-              </div>
-
-              <div class="setting-item">
-                <label>Show Grid</label>
-                <div class="toggle-switch">
-                  <input class="grid" type="checkbox" id="show-grid" checked />
-                  <span class="toggle-slider"></span>
-                </div>
-              </div>
             </div>
 
             <div class="settings-section">
-              <h4>Keyboard Shortcuts</h4>
+              <h4>Keyboard shortcuts</h4>
 
-              <div class="shortcut-category">File Operations</div>
+              <div class="shortcut-category">File</div>
               <div class="shortcut-item">
-                <span class="shortcut-action">Save Circuit</span>
-                <div class="shortcut-key">Ctrl+S</div>
+                <span class="shortcut-action">Save to account</span
+                ><kbd class="shortcut-key">Ctrl S</kbd>
               </div>
               <div class="shortcut-item">
-                <span class="shortcut-action">Open Circuit</span>
-                <div class="shortcut-key">Ctrl+O</div>
+                <span class="shortcut-action">Open file</span><kbd class="shortcut-key">Ctrl O</kbd>
               </div>
               <div class="shortcut-item">
-                <span class="shortcut-action">Export to Verilog</span>
-                <div class="shortcut-key">Ctrl+E</div>
+                <span class="shortcut-action">Download JSON</span
+                ><kbd class="shortcut-key">Ctrl D</kbd>
               </div>
               <div class="shortcut-item">
-                <span class="shortcut-action">Download as JSON</span>
-                <div class="shortcut-key">Ctrl+D</div>
+                <span class="shortcut-action">Export Verilog</span
+                ><kbd class="shortcut-key">Ctrl E</kbd>
               </div>
               <div class="shortcut-item">
-                <span class="shortcut-action">Take Screenshot</span>
-                <div class="shortcut-key">Alt+S</div>
+                <span class="shortcut-action">Screenshot</span><kbd class="shortcut-key">Alt S</kbd>
               </div>
 
-              <div class="shortcut-category">Editing Operations</div>
+              <div class="shortcut-category">Edit</div>
               <div class="shortcut-item">
-                <span class="shortcut-action">Delete Selected</span>
-                <div class="shortcut-key">Delete</div>
+                <span class="shortcut-action">Undo</span><kbd class="shortcut-key">Ctrl Z</kbd>
               </div>
               <div class="shortcut-item">
-                <span class="shortcut-action">Select All</span>
-                <div class="shortcut-key">Ctrl+A</div>
+                <span class="shortcut-action">Redo</span><kbd class="shortcut-key">Ctrl Y</kbd>
               </div>
               <div class="shortcut-item">
-                <span class="shortcut-action">Toggle Grid</span>
-                <div class="shortcut-key">Ctrl+G</div>
+                <span class="shortcut-action">Copy / paste</span
+                ><kbd class="shortcut-key">Ctrl C / V</kbd>
               </div>
               <div class="shortcut-item">
-                <span class="shortcut-action">Rotate Component</span>
-                <div class="shortcut-key">R</div>
-              </div>
-
-              <div class="shortcut-category">View Controls</div>
-              <div class="shortcut-item">
-                <span class="shortcut-action">Zoom In</span>
-                <div class="shortcut-key">+</div>
+                <span class="shortcut-action">Select all</span
+                ><kbd class="shortcut-key">Ctrl A</kbd>
               </div>
               <div class="shortcut-item">
-                <span class="shortcut-action">Zoom Out</span>
-                <div class="shortcut-key">-</div>
+                <span class="shortcut-action">Delete selection</span
+                ><kbd class="shortcut-key">Del</kbd>
               </div>
               <div class="shortcut-item">
-                <span class="shortcut-action">Reset Zoom</span>
-                <div class="shortcut-key">0</div>
+                <span class="shortcut-action">Rotate component</span
+                ><kbd class="shortcut-key">R</kbd>
               </div>
               <div class="shortcut-item">
-                <span class="shortcut-action">Pan Canvas</span>
-                <div class="shortcut-key">Space+Drag</div>
+                <span class="shortcut-action">Toggle grid</span
+                ><kbd class="shortcut-key">Ctrl G</kbd>
               </div>
 
-              <div class="shortcut-category">Simulation Controls</div>
+              <div class="shortcut-category">View</div>
               <div class="shortcut-item">
-                <span class="shortcut-action">Run Simulation</span>
-                <div class="shortcut-key">F5</div>
+                <span class="shortcut-action">Zoom in / out</span
+                ><kbd class="shortcut-key">+ / −</kbd>
               </div>
               <div class="shortcut-item">
-                <span class="shortcut-action">Show Truth Table</span>
-                <div class="shortcut-key">T</div>
+                <span class="shortcut-action">Reset zoom</span><kbd class="shortcut-key">0</kbd>
               </div>
               <div class="shortcut-item">
-                <span class="shortcut-action">Show Karnaugh Map</span>
-                <div class="shortcut-key">K</div>
+                <span class="shortcut-action">Pan</span><kbd class="shortcut-key">Space + drag</kbd>
+              </div>
+
+              <div class="shortcut-category">Analysis</div>
+              <div class="shortcut-item">
+                <span class="shortcut-action">Run simulation</span
+                ><kbd class="shortcut-key">F5</kbd>
               </div>
               <div class="shortcut-item">
-                <span class="shortcut-action">Auto-Arrange Circuit</span>
-                <div class="shortcut-key">A</div>
+                <span class="shortcut-action">Truth table</span><kbd class="shortcut-key">T</kbd>
+              </div>
+              <div class="shortcut-item">
+                <span class="shortcut-action">Karnaugh map</span><kbd class="shortcut-key">K</kbd>
+              </div>
+              <div class="shortcut-item">
+                <span class="shortcut-action">Auto-arrange</span><kbd class="shortcut-key">A</kbd>
               </div>
             </div>
           </div>
@@ -1500,142 +771,234 @@
           href="https://github.com/KaanAydinli/LogicDrawer"
           target="_blank"
           rel="noopener"
+          aria-label="LogicDrawer on GitHub"
+          title="GitHub"
         >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 98 96"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="currentColor"
-          >
+          <svg viewBox="0 0 98 96" aria-hidden="true">
             <path
               fill-rule="evenodd"
               clip-rule="evenodd"
               d="M48.854 0C21.839 0 0 22 0 49.217c0 21.756 13.993 40.172 33.405 46.69 2.427.49 3.316-1.059 3.316-2.362 0-1.141-.08-5.052-.08-9.127-13.59 2.934-16.42-5.867-16.42-5.867-2.184-5.704-5.42-7.17-5.42-7.17-4.448-3.015.324-3.015.324-3.015 4.934.326 7.523 5.052 7.523 5.052 4.367 7.496 11.404 5.378 14.235 4.074.404-3.178 1.699-5.378 3.074-6.6-10.839-1.141-22.243-5.378-22.243-24.283 0-5.378 1.94-9.778 5.014-13.2-.485-1.222-2.184-6.275.486-13.038 0 0 4.125-1.304 13.426 5.052a46.97 46.97 0 0 1 12.214-1.63c4.125 0 8.33.571 12.213 1.63 9.302-6.356 13.427-5.052 13.427-5.052 2.67 6.763.97 11.816.485 13.038 3.155 3.422 5.015 7.822 5.015 13.2 0 18.905-11.404 23.06-22.324 24.283 1.78 1.548 3.316 4.481 3.316 9.126 0 6.6-.08 11.897-.08 13.526 0 1.304.89 2.853 3.316 2.364 19.412-6.52 33.405-24.935 33.405-46.691C97.707 22 75.788 0 48.854 0z"
             />
           </svg>
-          Github
         </a>
       </div>
 
-      <!-- Authentication Modal -->
-      <div id="auth-modal" class="auth-modal">
+      <!-- Detect circuit from image -->
+      <div
+        id="detection-modal"
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="detection-title"
+      >
+        <div class="modal-content modal-sm">
+          <div class="modal-header">
+            <h2 id="detection-title">Detect circuit from image</h2>
+            <button type="button" class="icon-button close-detection" aria-label="Close">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+          </div>
+          <div class="modal-body">
+            <p class="modal-hint">
+              Upload a photo or scan of a hand-drawn gate-level circuit. Detected gates and wires
+              are placed on the canvas.
+            </p>
+            <div id="image-drop-zone" class="drop-zone">
+              <div class="drop-zone-prompt">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 16V4M7 9l5-5 5 5" />
+                  <path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" />
+                </svg>
+                <p>Drop an image here, or <span class="link-like">choose a file</span></p>
+              </div>
+              <input type="file" id="image-file-input" accept="image/*" hidden />
+              <div
+                id="image-preview-container"
+                class="image-preview-container"
+                style="display: none"
+              >
+                <img id="image-preview" src="#" alt="Selected image" />
+                <button id="remove-image-button" class="icon-button" aria-label="Remove image">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="loading-indicator-detection" style="display: none">
+              <div class="spinner"></div>
+              <p>Analyzing circuit…</p>
+            </div>
+          </div>
+          <div class="modal-footer modal-footer-end">
+            <button id="analyze-image-button" class="btn btn-primary" disabled>Analyze</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Save circuit -->
+      <div
+        id="save-circuit-modal"
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="save-title"
+      >
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 id="save-title">Save circuit</h2>
+            <button type="button" class="icon-button close-save-modal" aria-label="Close">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="save-modal-layout">
+              <div class="save-modal-left">
+                <div class="input-group">
+                  <label for="save-circuit-name">Name</label>
+                  <input type="text" id="save-circuit-name" placeholder="Circuit name" required />
+                </div>
+                <div class="input-group">
+                  <label for="save-circuit-desc">Description</label>
+                  <textarea id="save-circuit-desc" placeholder="Optional" rows="4"></textarea>
+                </div>
+                <div class="input-group">
+                  <label for="save-circuit-visibility">Visibility</label>
+                  <select id="save-circuit-visibility">
+                    <option value="public" selected>Public: listed in Browse</option>
+                    <option value="private">Private: only you</option>
+                  </select>
+                </div>
+              </div>
+              <div class="save-modal-right">
+                <span class="field-label">Preview</span>
+                <div id="save-circuit-preview-container" class="save-preview">
+                  <img
+                    id="save-circuit-preview"
+                    src="#"
+                    alt="Circuit preview"
+                    style="display: none"
+                  />
+                  <span id="save-circuit-preview-placeholder">Generating preview…</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer modal-footer-end">
+            <button id="cancel-save-button" class="btn">Cancel</button>
+            <button id="confirm-save-button" class="btn btn-primary">Save circuit</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Authentication -->
+      <div id="auth-modal" class="auth-modal" role="dialog" aria-modal="true">
         <div class="auth-panel">
-          <!-- Login Form -->
           <div id="login-form" class="auth-form active">
             <div class="auth-header">
-              <h3>Sign In to LogicDrawer</h3>
-              <button type="button" class="close-auth-button">&times;</button>
+              <h3>Sign in</h3>
+              <button type="button" class="icon-button close-auth-button" aria-label="Close">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+              </button>
             </div>
             <div class="auth-content">
               <div class="input-group">
-                <label for="login-name">Name</label>
-                <input type="text" id="login-name" placeholder="Enter your name" required />
+                <label for="login-name">Username</label>
+                <input type="text" id="login-name" autocomplete="username" required />
               </div>
               <div class="input-group">
                 <label for="login-password">Password</label>
                 <input
                   type="password"
                   id="login-password"
-                  placeholder="Enter your password"
+                  autocomplete="current-password"
                   required
                 />
               </div>
-              <div class="forgot-password">
-                <a href="#" id="forgot-password-link">Forgot password?</a>
-              </div>
-              <button type="button" class="auth-button" id="login-button">Sign In</button>
+              <button type="button" class="btn btn-primary btn-block auth-button" id="login-button">
+                Sign in
+              </button>
               <div class="auth-switch">
-                Don't have an account? <a href="#" id="show-signup">Sign Up</a>
+                No account yet? <a href="#" id="show-signup">Create one</a>
               </div>
             </div>
           </div>
 
-          <!-- Register Form -->
           <div id="signup-form" class="auth-form">
             <div class="auth-header">
-              <h3>Create LogicDrawer Account</h3>
-              <button type="button" class="close-auth-button">&times;</button>
+              <h3>Create account</h3>
+              <button type="button" class="icon-button close-auth-button" aria-label="Close">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+              </button>
             </div>
             <div class="auth-content">
               <div class="input-group">
-                <label for="signup-name">Name</label>
-                <input type="text" id="signup-name" placeholder="Enter your name" required />
+                <label for="signup-name">Username</label>
+                <input type="text" id="signup-name" autocomplete="username" required />
               </div>
               <div class="input-group">
                 <label for="signup-password">Password</label>
-                <input
-                  type="password"
-                  id="signup-password"
-                  placeholder="Create a password"
-                  required
-                />
+                <input type="password" id="signup-password" autocomplete="new-password" required />
               </div>
               <div class="input-group">
-                <label for="signup-confirm-password">Confirm Password</label>
+                <label for="signup-confirm-password">Confirm password</label>
                 <input
                   type="password"
                   id="signup-confirm-password"
-                  placeholder="Confirm your password"
+                  autocomplete="new-password"
                   required
                 />
               </div>
-              <button type="button" class="auth-button" id="signup-button">Create Account</button>
+              <button
+                type="button"
+                class="btn btn-primary btn-block auth-button"
+                id="signup-button"
+              >
+                Create account
+              </button>
               <div class="auth-switch">
-                Already have an account? <a href="#" id="show-login">Sign In</a>
+                Already have an account? <a href="#" id="show-login">Sign in</a>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div id="ai-chat-container" class="ai-chat-container">
+      <!-- AI assistant -->
+      <div id="ai-chat-container" class="ai-chat-container" aria-label="AI assistant">
         <div class="ai-chat-header">
-          <h3>Circuit Design Assistant</h3>
-          <button id="close-chat" class="close-chat-button">×</button>
+          <h3>Assistant</h3>
+          <button
+            id="close-chat"
+            class="icon-button close-chat-button"
+            aria-label="Close assistant"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
         </div>
         <div class="ai-chat-messages" id="ai-chat-messages"></div>
         <div id="aiFile" class="ai-chat-input-area">
-          <label for="file-upload" class="file-upload-label">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="17 8 12 3 7 8"></polyline>
-              <line x1="12" y1="3" x2="12" y2="15"></line>
+          <label for="file-upload" class="icon-button file-upload-label" title="Attach an image">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M21 12.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"
+              />
             </svg>
           </label>
-          <input type="file" id="file-upload" accept="image/*" style="display: none" />
-          <textarea id="ai-chat-input" rows="1" placeholder="Type your message..."></textarea>
-          <button id="send-message">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <line x1="22" y1="2" x2="11" y2="13"></line>
-              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-            </svg>
+          <input type="file" id="file-upload" accept="image/*" hidden />
+          <textarea
+            id="ai-chat-input"
+            rows="1"
+            placeholder="Ask about logic or describe a circuit…"
+          ></textarea>
+          <button id="send-message" class="icon-button" aria-label="Send">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </button>
         </div>
       </div>
     </div>
     <script type="module" src="/src/main.ts"></script>
-
     <script type="module" src="/src/verilog-ide.js"></script>
   </body>
 </html>

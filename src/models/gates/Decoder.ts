@@ -1,4 +1,5 @@
 import { Point } from "../Component";
+import { sansFont } from "../../ui/canvasText";
 import { LogicGate } from "../LogicGate";
 
 export class Decoder extends LogicGate {
@@ -84,7 +85,7 @@ export class Decoder extends LogicGate {
     ctx.fill();
 
     ctx.fillStyle = "#cdcfd0";
-    ctx.font = "12px Arial";
+    ctx.font = sansFont(12);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("Decoder", x + width / 2, y + height / 2);

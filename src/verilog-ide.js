@@ -4,6 +4,7 @@
  */
 
 import { Logger } from "./utils/logger";
+import { notify } from "./ui/notify";
 
 document.addEventListener("DOMContentLoaded", function () {
   const openButton = document.getElementById("open-verilog-editor");
@@ -156,11 +157,21 @@ endmodule`;
     closeButton.addEventListener("click", function () {
       container.style.display = "none";
     });
+
+    // Escape or a click on the backdrop closes the editor too.
+    container.addEventListener("mousedown", function (event) {
+      if (event.target === container) container.style.display = "none";
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && container.style.display === "flex") {
+        container.style.display = "none";
+      }
+    });
   }
 
   document.getElementById("run-code")?.addEventListener("click", function () {
     if (!window.editor) {
-      alert("Editor not loaded!");
+      notify("Editor not loaded!");
       return;
     }
 
@@ -175,23 +186,23 @@ endmodule`;
         if (success) {
           Logger.log("Verilog code successfully converted to circuit");
           if (container) container.style.display = "none";
-          alert("Circuit created successfully!");
+          notify("Circuit created successfully!");
         } else {
           Logger.error("Verilog conversion failed");
-          alert("Error in Verilog code. Please check and try again.");
+          notify("Error in Verilog code. Please check and try again.");
         }
       } else {
-        alert("Converter not available!");
+        notify("Converter not available!");
       }
     } catch (error) {
       Logger.error("Error processing Verilog code:", error);
-      alert("Error processing Verilog code: " + error);
+      notify("Error processing Verilog code: " + error);
     }
   });
 
   document.getElementById("export-code")?.addEventListener("click", function () {
     if (!window.editor) {
-      alert("Editor not loaded!");
+      notify("Editor not loaded!");
       return;
     }
 

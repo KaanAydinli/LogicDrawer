@@ -1,4 +1,6 @@
 import { Component, Port } from "../models/Component";
+import { notify } from "../ui/notify";
+import { icons } from "../ui/icons";
 import { VerilogCircuitConverter } from "../models/utils/VerilogCircuitConverter";
 import { Wire } from "../models/Wire";
 import { apiBaseUrl } from "../services/apiConfig";
@@ -54,6 +56,15 @@ export interface CircuitRepositoryService {
   updateCircuitVisibility(id: string, isPublic: boolean): Promise<void>;
   shareCircuitWithUser(id: string, username: string): Promise<void>;
 }
+function escapeHtml(text: string): string {
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export function createRepositoryUI(): HTMLElement {
   const container = document.createElement("div");
   container.id = "circuit-repository";
@@ -61,38 +72,33 @@ export function createRepositoryUI(): HTMLElement {
   container.style.display = "none";
 
   container.innerHTML = `
-    <div class="repository-content">
+    <div class="repository-content" role="dialog" aria-modal="true" aria-label="Circuits">
       <div class="repository-header">
         <div class="header-left">
-          <div class="repository-title">Circuit Repository</div>
-          <div class="repository-tabs">
-            <div class="tab active" data-tab="browse">Browse Circuits</div>
-            <div class="tab" data-tab="my-circuits">My Circuits</div>
-            <div class="tab" data-tab="shared-me">Shared with Me</div>
+          <div class="repository-title">Circuits</div>
+          <div class="repository-tabs" role="tablist">
+            <div class="tab active" data-tab="browse" role="tab">Browse</div>
+            <div class="tab" data-tab="my-circuits" role="tab">My circuits</div>
+            <div class="tab" data-tab="shared-me" role="tab">Shared with me</div>
           </div>
         </div>
         <div class="header-right">
           <div class="search-container">
-            <i class="fas fa-search search-icon" style="color: #888; margin-right: 8px;"></i>
-            <input type="text" id="circuit-search" placeholder="Search circuits...">
+            ${icons.search}
+            <input type="search" id="circuit-search" placeholder="Search circuits" aria-label="Search circuits">
           </div>
-          <button class="close-button" id="repo-close-btn">×</button>
+          <button class="icon-button close-button" id="repo-close-btn" aria-label="Close">${icons.close}</button>
         </div>
       </div>
-      
+
       <div class="repository-body">
         <div class="circuit-grid" id="circuit-grid">
-          <div class="loading-indicator">
-            <div class="spinner" style="border-width: 3px; width: 30px; height: 30px; border-top-color: var(--highlight-color); margin: 0 auto 10px;"></div>
-            Loading circuits...
-          </div>
+          <div class="loading-indicator">Loading circuits…</div>
         </div>
-        
+
         <div class="circuit-detail" id="circuit-detail" style="display: none;">
-          <button class="back-button" id="back-to-grid-btn">← Back to List</button>
-          <div class="circuit-detail-container" id="detail-container">
-            <!-- Circuit details will be loaded here -->
-          </div>
+          <button class="back-button" id="back-to-grid-btn">${icons.back} All circuits</button>
+          <div class="circuit-detail-container" id="detail-container"></div>
         </div>
       </div>
     </div>
@@ -101,740 +107,8 @@ export function createRepositoryUI(): HTMLElement {
   return container;
 }
 
-export function addRepositoryStyles(): void {
-  const style = document.createElement("style");
-  style.textContent = `
-    .repository-modal {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: rgba(0, 0, 0, 0.7);
-      backdrop-filter: blur(5px);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      z-index: 1000;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-    
-    .repository-content {
-      background-color: var(--bg-color);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      width: 95%;
-      max-width: 1400px;
-      height: 90vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
-      color: var(--text-color);
-    }
-    
-    .repository-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 24px;
-      border-bottom: 1px solid var(--border-color);
-      background-color: var(--secondary-bg);
-      min-height: 70px;
-    }
-    
-    .header-left, .header-right {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-    }
-    
-    .repository-title {
-      color: var(--text-color);
-      font-family: "Minecraftia", sans-serif;
-      font-weight: 600;
-      font-size: 1.25rem;
-      margin-right: 16px;
-    }
-    
-    .close-button {
-      background: none;
-      border: none;
-      font-size: 28px;
-      line-height: 1;
-      cursor: pointer;
-      color: #888;
-      transition: color 0.2s;
-      padding: 4px;
-      border-radius: 4px;
-    }
-    
-    .close-button:hover {
-      color: var(--text-color);
-      background: rgba(255, 255, 255, 0.1);
-    }
-    
-    .repository-tabs {
-      display: flex;
-      gap: 8px;
-    }
-    
-    .tab {
-      padding: 10px 16px;
-      cursor: pointer;
-      font-family: "Minecraftia", sans-serif;
-      font-weight: 500;
-      font-size: 14px;
-      border-radius: 6px;
-      transition: all 0.2s ease;
-      color: #888;
-      background: transparent;
-    }
-    
-    .tab:hover {
-      background-color: rgba(255, 255, 255, 0.05);
-      color: var(--text-color);
-    }
-    
-    .tab.active {
-      background-color: rgba(66, 133, 244, 0.1);
-      color: var(--highlight-color);
-    }
-    
-    .search-container {
-      display: flex;
-      align-items: center;
-      background-color: var(--component-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 20px;
-      padding: 6px 16px;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    
-    .search-container:focus-within {
-      border-color: var(--highlight-color);
-      box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.2);
-    }
-    
-    .search-container input {
-      border: none;
-      background: transparent;
-      color: var(--text-color);
-      font-size: 14px;
-      outline: none;
-      width: 200px;
-    }
-    
-    .upload-button {
-      padding: 8px 16px;
-      background-color: var(--highlight-color);
-      color: #fff;
-      border: none;
-      border-radius: 20px;
-      cursor: pointer;
-      font-family: "Minecraftia", sans-serif;
-      font-weight: 500;
-      font-size: 13px;
-      transition: background-color 0.2s, transform 0.1s;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    
-    .upload-button:hover {
-      background-color: #3367d6;
-      transform: translateY(-1px);
-    }
-    
-    .repository-body {
-      flex: 1;
-      display: flex;
-      overflow: hidden;
-      position: relative;
-    }
-    
-    .circuit-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      grid-auto-rows: max-content;
-      gap: 20px;
-      padding: 24px;
-      overflow-y: auto;
-      flex: 1;
-      background-color: var(--bg-color);
-    }
-    
-    .circuit-card {
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      overflow: hidden;
-      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-      cursor: pointer;
-      background-color: var(--secondary-bg);
-      display: flex;
-      flex-direction: column;
-      position: relative;
-    }
-    
-    .circuit-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
-      border-color: #555;
-    }
-    
-    .circuit-thumbnail {
-      aspect-ratio: 16/9;
-      width: 100%;
-      background-color: #1a1a1a;
-      background-size: cover;
-      background-position: center;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      color: #666;
-      border-bottom: 1px solid var(--border-color);
-      font-size: 14px;
-      position: relative;
-    }
-    
-    .circuit-card:hover .circuit-actions {
-      opacity: 1;
-    }
-    
-    .circuit-actions {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      display: flex;
-      gap: 8px;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-      background: rgba(0, 0, 0, 0.6);
-      padding: 4px;
-      border-radius: 8px;
-      backdrop-filter: blur(4px);
-    }
-    
-    .circuit-actions button {
-      background: transparent;
-      border: none;
-      color: white;
-      cursor: pointer;
-      font-size: 16px;
-      padding: 4px;
-      border-radius: 4px;
-      transition: background 0.2s;
-    }
-    
-    .circuit-actions button:hover {
-      background: rgba(255, 255, 255, 0.2);
-    }
-    
-    .circuit-info {
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    
-    .circuit-info h3 {
-      margin: 0;
-      color: var(--text-color);
-      font-family: "Minecraftia", sans-serif;
-      font-weight: 600;
-      font-size: 18px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    
-    .circuit-info p {
-      margin: 0;
-      color: #aaa;
-      font-family: "Minecraftia", sans-serif;
-      font-size: 14px;
-      line-height: 1.4;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    
-    .circuit-meta-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: auto;
-      padding-top: 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.05);
-    }
-    
-    .circuit-author {
-      font-family: "Minecraftia", sans-serif;
-      font-size: 14px;
-      color: #888;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    
-    .circuit-author-avatar {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: var(--highlight-color);
-      color: white;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      font-weight: bold;
-    }
-    
-    .circuit-stats {
-      font-family: "Minecraftia", sans-serif;
-      display: flex;
-      gap: 12px;
-      font-size: 14px;
-      color: #888;
-    }
-    
-    .circuit-stat {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-    
-    .circuit-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 4px;
-    }
-    
-    .tag {
-      background-color: rgba(255, 255, 255, 0.08);
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-size: 11px;
-      color: #ccc;
-    }
-    
-    .circuit-detail {
-      position: absolute;
-      top: 0; left: 0; right: 0; bottom: 0;
-      padding: 24px;
-      overflow-y: auto;
-      background-color: var(--bg-color);
-      z-index: 10;
-    }
-    
-    .back-button {
-      background-color: transparent;
-      border: none;
-      padding: 8px 0;
-      cursor: pointer;
-      color: var(--highlight-color);
-      font-family: "Minecraftia", sans-serif;
-      font-weight: 500;
-      margin-bottom: 20px;
-      display: flex;
-      align-items: center;
-      transition: color 0.2s;
-    }
-    
-    .back-button:hover {
-      color: #fff;
-      text-decoration: underline;
-    }
-    
-    .circuit-detail-container {
-      max-width: 900px;
-      margin: 0 auto;
-    }
-    
-    .detail-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border-color);
-    }
-    
-    .detail-header h2 {
-      margin: 0;
-      color: var(--text-color);
-      font-family: "Minecraftia", sans-serif;
-      font-weight: 600;
-    }
-    
-    .detail-actions {
-      display: flex;
-      gap: 12px;
-    }
-    
-    .detail-actions button {
-      padding: 10px 16px;
-      border: 1px solid var(--border-color);
-      border-radius: 4px;
-      cursor: pointer;
-      font-family: "Minecraftia", sans-serif;
-      font-weight: 500;
-      transition: background-color 0.2s;
-    }
-    
-    .use-button {
-      background-color: var(--component-bg);
-      color: var(--text-color);
-    }
-    
-    .use-button:hover {
-      background-color: var(--highlight-color);
-      color: #fff;
-    }
-    
-    .download-button {
-      background-color: var(--component-bg);
-      color: var(--text-color);
-    }
-    
-    .download-button:hover {
-      background-color: var(--highlight-color);
-      color: #fff;
-    }
-    
-    .like-button {
-      background-color: var(--component-bg);
-      color: var(--text-color);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    
-    .like-button:hover {
-      background-color: #e53935;
-      color: #fff;
-    }
-    
-    .like-button.liked {
-      background-color: #e53935;
-      color: #fff;
-    }
-    
-    .detail-info {
-      margin-bottom: 24px;
-      line-height: 1.6;
-      color: var(--text-color);
-      font-family: "Minecraftia", sans-serif;
-      font-weight: 500;
-      font-size: 18px;
-    }
-    
-    .detail-info strong {
-      color: var(--text-color);
-      opacity: 0.9;
-    }
-    
-    .detail-description {
-      margin: 24px 0;
-      padding: 20px;
-      background-color: var(--secondary-bg);
-      border-radius: 8px;
-      line-height: 1.6;
-      border: 1px solid var(--border-color);
-      font-family: "Minecraftia", sans-serif;
-      font-weight: 500;
-    }
-    
-    .detail-description h3 {
-      margin-top: 0;
-      color: var(--text-color);
-      font-family: "Minecraftia", sans-serif;
-      font-weight: 600;
-    }
-    
-    .detail-tags {
-      margin: 16px 0;
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    
-    .circuit-preview {
-      margin: 24px 0;
-      padding: 20px;
-      background-color: var(--secondary-bg);
-      border-radius: 8px;
-      border: 1px solid var(--border-color);
-    }
-    
-    .circuit-preview h3 {
-      margin-top: 0;
-      color: var(--text-color);
-      font-family: "Minecraftia", sans-serif;
-      font-weight: 600;
-    }
-    
-    .circuit-preview img {
-      max-width: 100%;
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      margin-top: 16px;
-    }
-    
-    .circuit-code {
-      margin: 24px 0;
-    }
-    
-    .circuit-code h3 {
-      margin-top: 0;
-      color: var(--text-color);
-      font-family: "Minecraftia", sans-serif;
-      font-weight: 600;
-    }
-    
-    .circuit-code pre {
-      background-color: var(--component-bg);
-      padding: 16px;
-      border-radius: 8px;
-      overflow-x: auto;
-      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
-      line-height: 1.5;
-      margin-top: 16px;
-      border: 1px solid var(--border-color);
-    }
-    
-    .circuit-comments {
-      margin: 24px 0;
-    }
-    
-    .circuit-comments h3 {
-      margin-top: 0;
-      color: var(--text-color);
-      font-family: "Minecraftia", sans-serif;
-      font-weight: 600;
-      margin-bottom: 16px;
-    }
-    
-    .comments-list {
-      margin-bottom: 24px;
-    }
-    
-    .comment {
-      border-bottom: 1px solid var(--border-color);
-      padding: 16px 0;
-      font-family: "Minecraftia", sans-serif;
-      font-weight: 500;
-      font-size: 24px;
-    }
-    
-    .comment:last-child {
-      border-bottom: none;
-    }
-    
-    .comment-header {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 12px;
-      font-family: "Minecraftia", sans-serif;
-      font-weight: 500;
-    }
-    
-    .comment-author {
-      font-weight: 600;
-      color: var(--text-color);
-    }
-    
-    .comment-date {
-      color: var(--text-color);
-      opacity: 0.7;
-      font-size: 13px;
-    }
-    
-    .comment-text {
-      color: var(--text-color);
-      line-height: 1.5;
-    }
-    
-    .comment-form {
-      margin-top: 24px;
-      border-top: 1px solid var(--border-color);
-      padding-top: 24px;
-    }
-    
-    .comment-form textarea {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid var(--border-color);
-      border-radius: 4px;
-      resize: vertical;
-      min-height: 100px;
-      margin-bottom: 12px;
-      font-family: inherit;
-      background-color: var(--component-bg);
-      color: var(--text-color);
-    }
-    
-    .comment-form textarea:focus {
-      border-color: var(--highlight-color);
-      outline: none;
-      box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.2);
-    }
-    
-    .comment-form button {
-      padding: 10px 16px;
-      background-color: var(--component-bg);
-      color: var(--text-color);
-      border: 1px solid var(--border-color);
-      border-radius: 4px;
-      cursor: pointer;
-      font-family: "Minecraftia", sans-serif;
-      font-weight: 500;
-      transition: background-color 0.2s;
-    }
-    
-    .comment-form button:hover {
-      background-color: var(--highlight-color);
-      color: #fff;
-    }
-    
-    .upload-form {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      background-color: var(--bg-color);
-      padding: 24px;
-      border-radius: 8px;
-      width: 550px;
-      max-width: 90%;
-      box-shadow: 0 5px 30px rgba(0, 0, 0, 0.5);
-      z-index: 1100;
-      border: 3px solid #0b0b0b;
-      color: var(--text-color);
-    }
-    
-    .form-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border-color);
-    }
-    
-    .form-title {
-      margin: 0;
-      color: var(--text-color);
-      font-family: "Minecraftia", sans-serif;
-      font-weight: 600;
-      font-size: 20px;
-    }
-    
-    .form-field {
-      margin-bottom: 16px;
-    }
-    
-    .form-field label {
-      display: block;
-      margin-bottom: 8px;
-      font-family: "Minecraftia", sans-serif;
-      font-weight: 500;
-      color: var(--text-color);
-    }
-    
-    .form-field input,
-    .form-field textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border-color);
-      border-radius: 4px;
-      font-family: inherit;
-      font-size: 14px;
-      background-color: var(--component-bg);
-      color: var(--text-color);
-      transition: border-color 0.2s;
-    }
-    
-    .form-field input:focus,
-    .form-field textarea:focus {
-      border-color: var(--highlight-color);
-      outline: none;
-      box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.2);
-    }
-    
-    .form-field textarea {
-      resize: vertical;
-      min-height: 100px;
-    }
-    
-    #circuit-code {
-      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
-      min-height: 150px;
-    }
-    
-    form button[type="submit"] {
-      padding: 12px 16px;
-      background-color: var(--component-bg);
-      color: var(--text-color);
-      border: 1px solid var(--border-color);
-      border-radius: 4px;
-      cursor: pointer;
-      width: 100%;
-      margin-top: 16px;
-      font-family: "Minecraftia", sans-serif;
-      font-weight: 500;
-      transition: background-color 0.2s;
-    }
-    
-    form button[type="submit"]:hover {
-      background-color: var(--highlight-color);
-      color: #fff;
-    }
-    
-    .loading-indicator {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 40px;
-      color: var(--text-color);
-      font-family: "Minecraftia", sans-serif;
-      font-style: italic;
-    }
-    
-    .no-results {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 60px;
-      color: var(--text-color);
-      background-color: var(--secondary-bg);
-      border-radius: 8px;
-      border: 1px solid var(--border-color);
-      box-shadow: 2px 2px 4px rgba(0, 0, 0, 1);
-      font-family: "Minecraftia", sans-serif;
-    }
-    
-    .repository-button {
-      background-color: var(--component-bg);
-      color: var(--text-color);
-      border: 1px solid var(--border-color);
-      border-radius: 4px;
-      padding: 10px 16px;
-      font-family: "Minecraftia", sans-serif;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background-color 0.2s;
-    }
-    
-    .repository-button:hover {
-      background-color: var(--highlight-color);
-      color: #fff;
-    }
-  `;
-
-  document.head.appendChild(style);
-}
+/** Styles live in src/styles.css (circuit repository section). Kept for API compatibility. */
+export function addRepositoryStyles(): void {}
 
 export class CircuitRepositoryController {
   private container: HTMLElement;
@@ -975,7 +249,7 @@ export class CircuitRepositoryController {
   public async loadCircuits(): Promise<void> {
     if (!this.circuitGridElement) return;
 
-    this.circuitGridElement.innerHTML = `<div class="loading-indicator">Loading circuits...</div>`;
+    this.circuitGridElement.innerHTML = `<div class="loading-indicator">Loading circuits…</div>`;
 
     try {
       const allCircuits = await this.circuitService.getCircuits();
@@ -1009,9 +283,8 @@ export class CircuitRepositoryController {
     } catch (error) {
       this.circuitGridElement.innerHTML = `
         <div class="no-results">
-          <h3>Error Loading Circuits</h3>
-          <p>Sorry, we couldn't load the circuit repository. Please try again later.</p>
-          <p>Error: ${error instanceof Error ? error.message : String(error)}</p>
+          <h3>Could not load circuits</h3>
+          <p>${escapeHtml(error instanceof Error ? error.message : String(error))}</p>
         </div>
       `;
     }
@@ -1020,16 +293,16 @@ export class CircuitRepositoryController {
     const shareModal = document.createElement("div");
     shareModal.className = "share-modal";
     shareModal.innerHTML = `
-      <div class="share-modal-content">
+      <div class="share-modal-content" role="dialog" aria-modal="true">
         <div class="share-modal-header">
-          <h3>Share "${circuitName}"</h3>
-          <button class="close-share-modal">×</button>
+          <h3>Share “${escapeHtml(circuitName)}”</h3>
+          <button class="icon-button close-share-modal" aria-label="Close">${icons.close}</button>
         </div>
         <div class="share-modal-body">
-          <p>Enter the username of the person you want to share this circuit with:</p>
-          <input type="text" id="share-username" placeholder="Username" class="share-input">
-          <div class="share-error" style="color: red; display: none;"></div>
-          <button id="share-submit-btn" class="share-button">Share</button>
+          <p>The person gets read access under “Shared with me”.</p>
+          <input type="text" id="share-username" placeholder="Username" aria-label="Username">
+          <div class="share-error"></div>
+          <button id="share-submit-btn" class="btn btn-primary">Share</button>
         </div>
       </div>
     `;
@@ -1069,7 +342,7 @@ export class CircuitRepositoryController {
         }
 
         shareModal.remove();
-        alert(`Circuit successfully shared with ${username}`);
+        notify(`Shared with ${username}.`, "success");
       } catch (error) {
         errorElement.textContent = "Failed to share circuit";
         errorElement.style.display = "block";
@@ -1082,8 +355,14 @@ export class CircuitRepositoryController {
     if (this.currentCircuits.length === 0) {
       this.circuitGridElement.innerHTML = `
         <div class="no-results">
-          <h3>No circuits found</h3>
-          <p>${this.currentTab === "browse" ? "There are no circuits in the repository yet." : "You haven't created any circuits yet."}</p>
+          <h3>No circuits yet</h3>
+          <p>${
+            this.currentTab === "browse"
+              ? "Nobody has published a circuit yet."
+              : this.currentTab === "shared-me"
+                ? "Nothing has been shared with you."
+                : "Save a circuit with File → Save to account and it shows up here."
+          }</p>
         </div>
       `;
       return;
@@ -1119,25 +398,32 @@ export class CircuitRepositoryController {
     const username = circuit.username || "Unknown User";
     const initial = username.charAt(0).toUpperCase();
 
+    const isMine = this.currentTab === "my-circuits";
+    const title = escapeHtml(circuit.name || circuit.title || "Untitled circuit");
+    const thumbnailStyle = circuit.thumbnailUrl
+      ? `style="background-image: url('${encodeURI(circuit.thumbnailUrl)}')"`
+      : "";
+
     card.innerHTML = `
-      <div class="circuit-thumbnail" ${circuit.thumbnailUrl ? `style="background-image: url('${circuit.thumbnailUrl}')"` : ""}>
-        ${!circuit.thumbnailUrl ? "No Preview" : ""}
+      <div class="circuit-thumbnail" ${thumbnailStyle}>
+        ${circuit.thumbnailUrl ? "" : "No preview"}
+        ${isMine ? `<span class="circuit-badge">${circuit.isPublic ? "Public" : "Private"}</span>` : ""}
         <div class="circuit-actions">
-          <button class="view-circuit" title="View details"><i class="fas fa-file-alt"></i></button>
-          <button class="delete-circuit" title="Delete circuit"><i class="fas fa-trash"></i></button>
+          <button class="icon-button view-circuit" title="Details" aria-label="Details">${icons.open}</button>
+          ${isMine ? `<button class="icon-button delete-circuit" title="Delete" aria-label="Delete">${icons.trash}</button>` : ""}
         </div>
       </div>
       <div class="circuit-info">
-        <h3>${circuit.name || circuit.title || "Untitled Circuit"}</h3>
-        <p>${circuit.description || "No description provided."}</p>
+        <h3>${title}</h3>
+        <p>${escapeHtml(circuit.description || "No description")}</p>
         <div class="circuit-meta-footer">
           <div class="circuit-author">
-            <div class="circuit-author-avatar">${initial}</div>
-            <span>${username}</span>
+            <div class="circuit-author-avatar">${escapeHtml(initial)}</div>
+            <span>${escapeHtml(username)}</span>
           </div>
           <div class="circuit-stats">
-            <div class="circuit-stat" title="Likes"><i class="fas fa-heart" ${circuit.likes > 0 ? 'style="color: #e53935;"' : ""}></i> ${circuit.likes || 0}</div>
-            <div class="circuit-stat" title="Downloads"><i class="fas fa-download"></i> ${circuit.downloads || 0}</div>
+            <div class="circuit-stat" title="Likes">${icons.heart} ${circuit.likes || 0}</div>
+            <div class="circuit-stat" title="Downloads">${icons.download} ${circuit.downloads || 0}</div>
           </div>
         </div>
       </div>
@@ -1159,12 +445,12 @@ export class CircuitRepositoryController {
           try {
             await this.circuitService.deleteCircuit(circuit.id);
             card.remove();
-            alert("Circuit deleted successfully!");
+            notify("Circuit deleted.", "success");
 
             this.loadCircuits();
           } catch (error) {
             Logger.error("Failed to delete circuit:", error);
-            alert("Failed to delete circuit. Please try again.");
+            notify("Failed to delete the circuit. Try again.", "error");
           }
         }
       });
@@ -1180,7 +466,7 @@ export class CircuitRepositoryController {
 
     if (!circuitId) {
       Logger.error("Invalid circuit ID");
-      alert("Invalid circuit ID. Please try again.");
+      notify("Invalid circuit ID. Please try again.");
       return;
     }
 
@@ -1194,7 +480,7 @@ export class CircuitRepositoryController {
       this.detailViewElement.style.display = "block";
     } catch (error) {
       Logger.error("Failed to load circuit details:", error);
-      alert("Error loading circuit details. Please try again.");
+      notify("Error loading circuit details. Please try again.");
     }
   }
   private async toggleCircuitPublicStatus(circuit: CircuitEntry): Promise<void> {
@@ -1207,10 +493,10 @@ export class CircuitRepositoryController {
 
       this.renderCircuitDetail(circuit);
 
-      alert(`Circuit is now ${newVisibility ? "public" : "private"}`);
+      notify(`The circuit is now ${newVisibility ? "public" : "private"}.`, "success");
     } catch (error) {
       Logger.error("Error toggling circuit visibility:", error);
-      alert("Failed to update circuit visibility. Please try again.");
+      notify("Failed to update circuit visibility. Please try again.");
     }
   }
   private renderCircuitDetail(circuit: CircuitEntry): void {
@@ -1227,70 +513,68 @@ export class CircuitRepositoryController {
 
     const isPublic = circuit.isPublic || false;
 
+    const name = escapeHtml(circuit.name || circuit.title || "Untitled circuit");
+    const created = new Date(circuit.createdAt || circuit.dateCreated).toLocaleDateString();
+    const updated = new Date(circuit.updatedAt || circuit.dateModified).toLocaleDateString();
+    const comments = circuit.comments || [];
+
     detailContainer.innerHTML = `
       <div class="detail-header">
-        <h2>${circuit.name || circuit.title || "Untitled Circuit"}</h2>
+        <h2>${name}</h2>
         <div class="detail-actions">
-          <button class="use-button" id="use-circuit-btn">Use This Circuit</button>
-          <button class="download-button" id="download-circuit-btn">Download</button>
-          <button class="like-button ${isLiked ? "liked" : ""}" id="like-circuit-btn">
-            ❤️ ${circuit.likes || 0}
-          </button>
-          ${isOwner ? `<button id="share-circuit-btn" class="secondary-button">Share</button>` : ""}
-                    <button id="public-toggle-btn" class="visibility-button ${isPublic ? "public" : "private"}">
-            ${isPublic ? "🌎 Public" : "🔒 Private"}
-          </button>
-          <button class="delete-button" id="delete-circuit-btn">Delete</button>
+          ${isOwner ? `<button class="btn btn-danger" id="delete-circuit-btn">Delete</button>` : ""}
+          ${isOwner ? `<button id="public-toggle-btn" class="btn">${isPublic ? "Make private" : "Make public"}</button>` : ""}
+          ${isOwner ? `<button id="share-circuit-btn" class="btn">Share</button>` : ""}
+          <button class="btn ${isLiked ? "liked" : ""}" id="like-circuit-btn">${icons.heart} ${circuit.likes || 0}</button>
+          <button class="btn" id="download-circuit-btn">Download</button>
+          <button class="btn btn-primary" id="use-circuit-btn">Open in editor</button>
         </div>
       </div>
-      
+
       <div class="detail-info">
-        <p><strong>Author:</strong> ${circuit.username || "Unknown"}</p>
-        <p><strong>Created:</strong> ${new Date(circuit.createdAt || circuit.dateCreated).toLocaleDateString()} | <strong>Updated:</strong> ${new Date(circuit.updatedAt || circuit.dateModified).toLocaleDateString()}</p>
-        <p><strong>Downloads:</strong> ${circuit.downloads || 0} | <strong>Likes:</strong> ${circuit.likes || 0}</p>
+        <span><strong>${escapeHtml(circuit.username || "Unknown")}</strong></span>
+        <span>Created ${created}</span>
+        <span>Updated ${updated}</span>
+        <span>${circuit.downloads || 0} downloads</span>
+        ${isOwner ? `<span>${isPublic ? "Public" : "Private"}</span>` : ""}
       </div>
-      
-      <div class="detail-description">
-        <h3>Description</h3>
-        <p>${circuit.description || "No description available"}</p>
-      </div>
-      
-      </div>
-      
+
       <div class="circuit-preview">
         ${
           circuit.thumbnailUrl
-            ? `<img src="${circuit.thumbnailUrl}" style="width: 100%; max-height: 450px; object-fit: contain;" alt="${circuit.name || circuit.title || "Untitled Circuit"}">`
-            : `<div style="text-align: center; color: #666; padding: 40px; background: #1a1a1a; border-radius: 8px;">No preview available</div>`
+            ? `<img src="${encodeURI(circuit.thumbnailUrl)}" alt="${name}">`
+            : `<div class="preview-empty">No preview</div>`
         }
       </div>
-      
+
+      <div class="detail-description">
+        <h3>Description</h3>
+        <p>${escapeHtml(circuit.description || "No description")}</p>
+      </div>
+
       <div class="circuit-comments">
-        <h3>Comments (${(circuit.comments || []).length})</h3>
-        
+        <h3>Comments (${comments.length})</h3>
         <div class="comments-list">
           ${
-            (circuit.comments || []).length === 0
-              ? "<p>No comments yet. Be the first to comment!</p>"
-              : (circuit.comments || [])
+            comments.length === 0
+              ? "<p>No comments yet.</p>"
+              : comments
                   .map(
                     comment => `
                 <div class="comment">
                   <div class="comment-header">
-                    <span class="comment-author">${comment.authorName || "Unknown"}</span>
+                    <span class="comment-author">${escapeHtml(comment.authorName || "Unknown")}</span>
                     <span class="comment-date">${new Date(comment.date).toLocaleDateString()}</span>
                   </div>
-                  <div class="comment-text">${comment.text}</div>
-                </div>
-              `
+                  <div class="comment-text">${escapeHtml(comment.text)}</div>
+                </div>`
                   )
                   .join("")
           }
         </div>
-        
         <div class="comment-form">
-          <textarea id="comment-text" placeholder="Add a comment..."></textarea>
-          <button id="post-comment-btn">Post Comment</button>
+          <textarea id="comment-text" placeholder="Add a comment" aria-label="Comment"></textarea>
+          <button id="post-comment-btn" class="btn">Post comment</button>
         </div>
       </div>
     `;
@@ -1343,10 +627,10 @@ export class CircuitRepositoryController {
 
             this.loadCircuits();
 
-            alert("Circuit deleted successfully!");
+            notify("Circuit deleted.", "success");
           } catch (error) {
             Logger.error("Failed to delete circuit:", error);
-            alert("Failed to delete circuit. Please try again.");
+            notify("Failed to delete the circuit. Try again.", "error");
           }
         }
       });
@@ -1392,7 +676,7 @@ export class CircuitRepositoryController {
   private async searchCircuits(query: string): Promise<void> {
     if (!this.circuitGridElement) return;
 
-    this.circuitGridElement.innerHTML = `<div class="loading-indicator">Searching circuits...</div>`;
+    this.circuitGridElement.innerHTML = `<div class="loading-indicator">Searching…</div>`;
 
     if (query.trim() === "") {
       return this.loadCircuits();
@@ -1429,8 +713,8 @@ export class CircuitRepositoryController {
       if (this.currentCircuits.length === 0) {
         this.circuitGridElement.innerHTML = `
         <div class="no-results">
-          <h3>No matches found</h3>
-          <p>No circuits matching "${query}" were found.</p>
+          <h3>No matches</h3>
+          <p>Nothing matches “${escapeHtml(query)}”.</p>
         </div>
       `;
       }
@@ -1438,8 +722,8 @@ export class CircuitRepositoryController {
       Logger.error("Search failed:", error);
       this.circuitGridElement.innerHTML = `
       <div class="no-results">
-        <h3>Search Failed</h3>
-        <p>Sorry, we couldn't complete your search. Please try again later.</p>
+        <h3>Search failed</h3>
+        <p>Try again in a moment.</p>
       </div>
     `;
     }
@@ -1532,13 +816,13 @@ export class CircuitRepositoryController {
         localStorage.setItem("currentCircuitName", circuit.name || circuit.title || "Untitled");
 
         this.close();
-        alert(`Circuit "${circuit.name || circuit.title || "Untitled"}" loaded successfully!`);
+        notify(`Opened “${circuit.name || circuit.title || "Untitled"}”.`, "success");
       } else {
-        alert("The circuit appears to be empty. No components to load.");
+        notify("This circuit is empty.", "info");
       }
     } catch (error) {
       Logger.error("Failed to load circuit:", error);
-      alert("Failed to load circuit. Please try again.");
+      notify("Failed to load circuit. Please try again.");
     }
   }
   private async downloadCircuit(circuit: CircuitEntry): Promise<void> {
@@ -1557,7 +841,7 @@ export class CircuitRepositoryController {
       URL.revokeObjectURL(url);
     } catch (error) {
       Logger.error("Download failed:", error);
-      alert("Failed to download circuit. Please try again.");
+      notify("Failed to download circuit. Please try again.");
     }
   }
 
@@ -1584,7 +868,7 @@ export class CircuitRepositoryController {
       this.viewCircuitDetails(circuitId);
     } catch (error) {
       Logger.error("Comment failed:", error);
-      alert("Failed to add comment. Please try again.");
+      notify("Failed to add comment. Please try again.");
     }
   }
 }

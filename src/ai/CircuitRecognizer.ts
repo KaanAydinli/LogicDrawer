@@ -1,4 +1,5 @@
 import { Point, Port , Component } from "../models/Component";
+import { notify } from "../ui/notify";
 import { CircuitBoard } from "../models/CircuitBoard";
 import { Wire } from "../models/Wire";
 import { Logger } from "../utils/logger";
@@ -68,7 +69,7 @@ export class CircuitRecognizer {
 
       if (!analysisResult || !analysisResult.gates || !analysisResult.wires) {
         Logger.error("Invalid analysis result structure received:", analysisResult);
-        alert("Error: Invalid data received from analysis.");
+        notify("Error: Invalid data received from analysis.");
         return;
       }
 
@@ -262,7 +263,7 @@ export class CircuitRecognizer {
       this.circuitBoard.draw();
     } catch (error) {
       Logger.error("Error processing Python analysis results:", error);
-      alert(
+      notify(
         `Error processing analysis: ${error instanceof Error ? error.message : "Unknown error"}`
       );
       this.circuitBoard.clearCircuit();

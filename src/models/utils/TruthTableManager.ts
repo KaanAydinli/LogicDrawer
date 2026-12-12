@@ -97,11 +97,11 @@ export class TruthTableManager {
     this.identifyIOComponents();
 
     if (this.inputComponents.length === 0) {
-      throw new Error("Truth table oluşturmak için devre girişleri bulunamadı.");
+      throw new Error("The circuit has no inputs. Add a switch, button or constant first.");
     }
 
     if (this.outputComponents.length === 0) {
-      throw new Error("Truth table oluşturmak için devre çıkışları bulunamadı.");
+      throw new Error("The circuit has no outputs. Add a bulb, LED or display first.");
     }
 
     const inputCombinations = this.generateInputCombinations();
@@ -217,9 +217,11 @@ export class TruthTableManager {
         tr.appendChild(td);
       }
 
-      for (let i = 0; i < row.outputs.length; i++) {
+      // One cell per output column; outputs that could not be evaluated show a dash.
+      for (let i = 0; i < this.outputComponents.length; i++) {
         const td = document.createElement("td");
-        td.textContent = row.outputs[i] ? "1" : "0";
+        const value = row.outputs[i];
+        td.textContent = value === undefined ? "–" : value ? "1" : "0";
         tr.appendChild(td);
       }
 

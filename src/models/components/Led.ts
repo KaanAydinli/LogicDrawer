@@ -1,4 +1,5 @@
 import { Component, Point } from "../Component";
+import { sansFont } from "../../ui/canvasText";
 import { BitArray } from "../MultibitTypes";
 
 export class Led extends Component {
@@ -166,12 +167,12 @@ export class Led extends Component {
 
       const labels = ["R", "G", "B"];
       ctx.fillStyle = "#ffffff";
-      ctx.font = "12px Arial";
+      ctx.font = sansFont(12);
       ctx.fillText(labels[i], inputPort.position.x + 5, inputPort.position.y + 15);
 
       if (inputPort.bitWidth > 1) {
         ctx.fillStyle = "#bbbbbb";
-        ctx.font = "9px Arial";
+        ctx.font = sansFont(9);
         ctx.fillText(`${inputPort.bitWidth}b`, inputPort.position.x + 2, inputPort.position.y - 8);
       }
     }

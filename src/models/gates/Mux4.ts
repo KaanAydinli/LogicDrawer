@@ -1,4 +1,5 @@
 import { Point } from "../Component";
+import { sansFont } from "../../ui/canvasText";
 import { LogicGate } from "../LogicGate";
 import { BitArray, bitsToNumber } from "../MultibitTypes";
 
@@ -80,12 +81,12 @@ export class Mux4 extends LogicGate {
     ctx.stroke();
 
     ctx.fillStyle = "#ffffff";
-    ctx.font = "16px Arial";
+    ctx.font = sansFont(16);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("MUX4", x + width / 2, y + height / 2);
 
-    ctx.font = "10px Arial";
+    ctx.font = sansFont(10);
     ctx.fillText("0", x + 10, y + height / 8);
     ctx.fillText("1", x + 10, y + (3 * height) / 8);
     ctx.fillText("2", x + 10, y + (5 * height) / 8);
@@ -105,7 +106,7 @@ export class Mux4 extends LogicGate {
       ctx.stroke();
 
       ctx.fillStyle = "#cdcfd0";
-      ctx.font = "10px Arial";
+      ctx.font = sansFont(10);
       ctx.textAlign = "center";
       ctx.fillText("S[1:0]", selectPort.position.x, selectPort.position.y + 10);
     }
@@ -140,7 +141,7 @@ export class Mux4 extends LogicGate {
 
     if (maxBitWidth > 1) {
       ctx.fillStyle = "#ffffff";
-      ctx.font = "10px Arial";
+      ctx.font = sansFont(10);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(

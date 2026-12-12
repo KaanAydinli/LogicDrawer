@@ -495,145 +495,61 @@ export class KarnaughMap {
     container.className = "kmap-container";
 
     const title = document.createElement("h3");
-    title.textContent = `K-Map for ${this.outputLabels[0]}`;
-    title.style.color = "#ffffff";
-    title.style.marginBottom = "15px";
-    title.style.fontSize = "18px";
+    title.textContent = `Output ${this.outputLabels[0]}`;
     container.appendChild(title);
 
-    const headerContainer = document.createElement("div");
-    headerContainer.style.display = "flex";
-    headerContainer.style.marginBottom = "10px";
-
     const varsDisplay = document.createElement("div");
-    varsDisplay.style.color = "#4caf50";
-    varsDisplay.style.fontWeight = "bold";
-    varsDisplay.style.marginBottom = "8px";
-    varsDisplay.style.fontSize = "16px";
+    varsDisplay.className = "kmap-vars";
 
     let varsText = "";
     if (this.inputCount <= 2) {
-      varsText = `Variables: ${this.inputLabels.join(", ")} → ${this.outputLabels[0]}`;
+      varsText = `Variables: ${this.inputLabels.join(", ")}`;
     } else if (this.inputCount === 3) {
       const rowVars = [this.inputLabels[0]];
       const colVars = [this.inputLabels[1], this.inputLabels[2]];
-      varsText = `Row Variable: ${rowVars[0]} | Column Variables: ${colVars.join(", ")} → ${this.outputLabels[0]}`;
+      varsText = `Rows: ${rowVars[0]} · Columns: ${colVars.join(", ")}`;
     } else if (this.inputCount === 4) {
       const rowVars = [this.inputLabels[0], this.inputLabels[1]];
       const colVars = [this.inputLabels[2], this.inputLabels[3]];
-      varsText = `Row Variables: ${rowVars.join(", ")} | Column Variables: ${colVars.join(", ")} → ${this.outputLabels[0]}`;
+      varsText = `Rows: ${rowVars.join(", ")} · Columns: ${colVars.join(", ")}`;
     } else {
       const rowVars = this.inputLabels.slice(0, Math.floor(this.inputCount / 2));
       const colVars = this.inputLabels.slice(Math.floor(this.inputCount / 2));
-      varsText = `Row Variables: ${rowVars.join(", ")} | Column Variables: ${colVars.join(", ")} → ${this.outputLabels[0]}`;
+      varsText = `Rows: ${rowVars.join(", ")} · Columns: ${colVars.join(", ")}`;
     }
     varsDisplay.textContent = varsText;
 
-    headerContainer.appendChild(varsDisplay);
-    container.appendChild(headerContainer);
+    container.appendChild(varsDisplay);
 
     const tableWrapper = document.createElement("div");
-    tableWrapper.style.position = "relative";
-    tableWrapper.style.marginBottom = "20px";
+    tableWrapper.className = "kmap-table-wrap";
 
     const table = document.createElement("table");
     table.className = "kmap-table";
-    table.style.borderCollapse = "collapse";
-    table.style.margin = "0 auto";
-    table.style.background = "#1e1e1e";
-    table.style.boxShadow = "0 4px 8px rgba(0,0,0,0.3)";
 
     const headerRow = document.createElement("tr");
 
     const cornerCell = document.createElement("th");
-    cornerCell.style.width = "40px";
-    cornerCell.style.height = "40px";
-    cornerCell.style.backgroundColor = "#333";
-    cornerCell.style.color = "#fff";
-    cornerCell.style.position = "relative";
-    cornerCell.style.border = "1px solid #555";
-    cornerCell.style.padding = "0";
-
-    const diagonal = document.createElement("div");
-    diagonal.style.position = "absolute";
-    diagonal.style.width = "100%";
-    diagonal.style.height = "100%";
-    diagonal.style.top = "0";
-    diagonal.style.left = "0";
-    diagonal.style.overflow = "hidden";
-    cornerCell.appendChild(diagonal);
+    cornerCell.className = "kmap-corner";
 
     const line = document.createElement("div");
-    line.style.position = "absolute";
-    line.style.width = "150%";
-    line.style.height = "0";
-    line.style.borderBottom = "2px solid #777";
-    line.style.top = "50%";
-    line.style.left = "-25%";
-    line.style.transform = "rotate(45deg)";
-    line.style.transformOrigin = "center center";
-    diagonal.appendChild(line);
+    line.className = "kmap-corner-line";
+    cornerCell.appendChild(line);
 
     const topTriangle = document.createElement("div");
-    topTriangle.style.position = "absolute";
-    topTriangle.style.width = "50%";
-    topTriangle.style.height = "50%";
-    topTriangle.style.right = "0";
-    topTriangle.style.top = "0";
-    topTriangle.style.display = "flex";
-    topTriangle.style.justifyContent = "center";
-    topTriangle.style.alignItems = "center";
-    topTriangle.style.padding = "2px";
-    topTriangle.style.boxSizing = "border-box";
-
+    topTriangle.className = "kmap-corner-col";
     const bottomTriangle = document.createElement("div");
-    bottomTriangle.style.position = "absolute";
-    bottomTriangle.style.width = "50%";
-    bottomTriangle.style.height = "50%";
-    bottomTriangle.style.left = "0";
-    bottomTriangle.style.bottom = "0";
-    bottomTriangle.style.display = "flex";
-    bottomTriangle.style.justifyContent = "center";
-    bottomTriangle.style.alignItems = "center";
-    bottomTriangle.style.padding = "2px";
-    bottomTriangle.style.boxSizing = "border-box";
+    bottomTriangle.className = "kmap-corner-row";
 
     if (this.inputCount === 3) {
-      const rowVarsText = document.createElement("div");
-      rowVarsText.textContent = this.inputLabels[0];
-      rowVarsText.style.fontSize = "12px";
-      rowVarsText.style.fontWeight = "bold";
-      bottomTriangle.appendChild(rowVarsText);
-
-      const colVarsText = document.createElement("div");
-      colVarsText.textContent = this.inputLabels.slice(1, 3).join("");
-      colVarsText.style.fontSize = "12px";
-      colVarsText.style.fontWeight = "bold";
-      topTriangle.appendChild(colVarsText);
+      bottomTriangle.textContent = this.inputLabels[0];
+      topTriangle.textContent = this.inputLabels.slice(1, 3).join("");
     } else if (this.inputCount === 4) {
-      const rowVarsText = document.createElement("div");
-      rowVarsText.textContent = this.inputLabels.slice(0, 2).join("");
-      rowVarsText.style.fontSize = "12px";
-      rowVarsText.style.fontWeight = "bold";
-      bottomTriangle.appendChild(rowVarsText);
-
-      const colVarsText = document.createElement("div");
-      colVarsText.textContent = this.inputLabels.slice(2, 4).join("");
-      colVarsText.style.fontSize = "12px";
-      colVarsText.style.fontWeight = "bold";
-      topTriangle.appendChild(colVarsText);
+      bottomTriangle.textContent = this.inputLabels.slice(0, 2).join("");
+      topTriangle.textContent = this.inputLabels.slice(2, 4).join("");
     } else if (this.inputCount === 2) {
-      const rowVarsText = document.createElement("div");
-      rowVarsText.textContent = this.inputLabels[0];
-      rowVarsText.style.fontSize = "12px";
-      rowVarsText.style.fontWeight = "bold";
-      bottomTriangle.appendChild(rowVarsText);
-
-      const colVarsText = document.createElement("div");
-      colVarsText.textContent = this.inputLabels[1];
-      colVarsText.style.fontSize = "12px";
-      colVarsText.style.fontWeight = "bold";
-      topTriangle.appendChild(colVarsText);
+      bottomTriangle.textContent = this.inputLabels[0];
+      topTriangle.textContent = this.inputLabels[1];
     }
 
     cornerCell.appendChild(topTriangle);
@@ -644,13 +560,6 @@ export class KarnaughMap {
     for (let c = 0; c < cols; c++) {
       const th = document.createElement("th");
       th.textContent = this.getColumnHeader(c);
-      th.style.width = "40px";
-      th.style.height = "40px";
-      th.style.backgroundColor = "#333";
-      th.style.color = "#fff";
-      th.style.textAlign = "center";
-      th.style.fontWeight = "bold";
-      th.style.border = "1px solid #555";
       headerRow.appendChild(th);
     }
 
@@ -662,36 +571,14 @@ export class KarnaughMap {
 
       const rowHeader = document.createElement("th");
       rowHeader.textContent = this.getRowHeader(r);
-      rowHeader.style.width = "40px";
-      rowHeader.style.backgroundColor = "#333";
-      rowHeader.style.color = "#fff";
-      rowHeader.style.textAlign = "center";
-      rowHeader.style.fontWeight = "bold";
-      rowHeader.style.border = "1px solid #555";
       tr.appendChild(rowHeader);
 
       for (let c = 0; c < cols; c++) {
         const td = document.createElement("td");
-        td.style.position = "relative";
-        td.style.alignItems = "center";
-        td.style.justifyContent = "center";
-        td.style.padding = "0";
-        td.style.width = "40px";
-        td.style.height = "40px";
-        td.style.border = "1px solid #555";
 
         const square = document.createElement("div");
         square.textContent = this.kmap[r][c] ? "1" : "0";
-        square.style.width = "96%";
-        square.style.height = "96%";
-        square.style.display = "flex";
-        square.style.alignItems = "center";
-        square.style.justifyContent = "center";
-        square.style.fontSize = "18px";
-        square.style.fontWeight = "bold";
-        square.style.backgroundColor = this.kmap[r][c] ? "#2a7340" : "#333";
-        square.style.color = this.kmap[r][c] ? "white" : "#aaa";
-        square.style.boxSizing = "border-box";
+        square.className = this.kmap[r][c] ? "kmap-cell is-one" : "kmap-cell";
 
         const groupsForThisCell = [];
         for (let g = 0; g < this.groups.length; g++) {
@@ -700,11 +587,11 @@ export class KarnaughMap {
           }
         }
 
-        const groupColors = ["#ff5252", "#4caf50", "#2196f3", "#ff9800", "#9c27b0"];
+        const groupColors = ["#e5534b", "#50c878", "#4c9aff", "#e0a23b", "#b27ae6"];
         const borderStyles = ["solid", "dashed", "dotted", "double", "groove"];
 
         if (groupsForThisCell.length > 0) {
-          const borderWidth = 3;
+          const borderWidth = 2;
 
           if (groupsForThisCell.length === 1) {
             const groupIndex = groupsForThisCell[0];
@@ -714,7 +601,7 @@ export class KarnaughMap {
             borderElement.style.left = "-" + borderWidth + "px";
             borderElement.style.width = "calc(100% + " + borderWidth * 2 + "px)";
             borderElement.style.height = "calc(100% + " + borderWidth * 2 + "px)";
-            borderElement.style.borderRadius = "15%";
+            borderElement.style.borderRadius = "6px";
             borderElement.style.border =
               borderWidth +
               "px " +
@@ -752,8 +639,8 @@ export class KarnaughMap {
                     borderWidth + "px " + borderStyles[i % borderStyles.length] + " " + color;
                   borderElement.style.borderRight =
                     borderWidth + "px " + borderStyles[i % borderStyles.length] + " " + color;
-                  borderElement.style.borderTopLeftRadius = "15%";
-                  borderElement.style.borderTopRightRadius = "15%";
+                  borderElement.style.borderTopLeftRadius = "6px";
+                  borderElement.style.borderTopRightRadius = "6px";
                   break;
                 case "right":
                   borderElement.style.top = "-" + borderWidth + "px";
@@ -766,8 +653,8 @@ export class KarnaughMap {
                     borderWidth + "px " + borderStyles[i % borderStyles.length] + " " + color;
                   borderElement.style.borderBottom =
                     borderWidth + "px " + borderStyles[i % borderStyles.length] + " " + color;
-                  borderElement.style.borderTopRightRadius = "15%";
-                  borderElement.style.borderBottomRightRadius = "15%";
+                  borderElement.style.borderTopRightRadius = "6px";
+                  borderElement.style.borderBottomRightRadius = "6px";
                   break;
                 case "bottom":
                   borderElement.style.bottom = "-" + borderWidth + "px";
@@ -780,8 +667,8 @@ export class KarnaughMap {
                     borderWidth + "px " + borderStyles[i % borderStyles.length] + " " + color;
                   borderElement.style.borderRight =
                     borderWidth + "px " + borderStyles[i % borderStyles.length] + " " + color;
-                  borderElement.style.borderBottomLeftRadius = "15%";
-                  borderElement.style.borderBottomRightRadius = "15%";
+                  borderElement.style.borderBottomLeftRadius = "6px";
+                  borderElement.style.borderBottomRightRadius = "6px";
                   break;
                 case "left":
                   borderElement.style.top = "-" + borderWidth + "px";
@@ -794,8 +681,8 @@ export class KarnaughMap {
                     borderWidth + "px " + borderStyles[i % borderStyles.length] + " " + color;
                   borderElement.style.borderBottom =
                     borderWidth + "px " + borderStyles[i % borderStyles.length] + " " + color;
-                  borderElement.style.borderTopLeftRadius = "15%";
-                  borderElement.style.borderBottomLeftRadius = "15%";
+                  borderElement.style.borderTopLeftRadius = "6px";
+                  borderElement.style.borderBottomLeftRadius = "6px";
                   break;
               }
 
@@ -852,24 +739,15 @@ export class KarnaughMap {
 
     const exprContainer = document.createElement("div");
     exprContainer.className = "kmap-boolean-expression";
-    exprContainer.style.margin = "15px 0";
-    exprContainer.style.padding = "12px";
-    exprContainer.style.backgroundColor = "#222";
-    exprContainer.style.borderRadius = "4px";
-    exprContainer.style.color = "white";
-    exprContainer.style.boxShadow = "0 2px 4px rgba(0,0,0,0.2)";
 
     const exprLabel = document.createElement("span");
-    exprLabel.textContent = `Minimized Boolean Expression: `;
-    exprLabel.style.fontWeight = "bold";
+    exprLabel.className = "kmap-expr-label";
+    exprLabel.textContent = "Minimized Boolean Expression:";
     exprContainer.appendChild(exprLabel);
 
     const exprValue = document.createElement("span");
+    exprValue.className = "kmap-expr-value";
     exprValue.textContent = `${this.outputLabels[0]} = ${this.generateBooleanExpression()}`;
-    exprValue.style.color = "#4caf50";
-    exprValue.style.fontWeight = "bold";
-    exprValue.style.fontFamily = "monospace";
-    exprValue.style.fontSize = "16px";
     exprContainer.appendChild(exprValue);
 
     container.appendChild(exprContainer);

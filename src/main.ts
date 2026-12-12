@@ -6,6 +6,7 @@ declare global {
 }
 
 import { AIAgent } from "./ai/AIAgent";
+import { notify } from "./ui/notify";
 import { CircuitBoard } from "./models/CircuitBoard";
 import { AndGate } from "./models/gates/AndGate";
 import { OrGate } from "./models/gates/OrGate";
@@ -43,9 +44,10 @@ import { MultiBit } from "./models/components/MultiBit";
 import { SmartDisplay } from "./models/components/SmartDisplay";
 import { CircuitService } from "./services/CircuitService";
 import { AuthService } from "./services/AuthService";
-import { Tutorial } from "./models/utils/Tutorial";
 import { setupCanvasPolyfills } from "./utils/canvasPolyfills";
 import { Logger } from "./utils/logger";
+import { setupMenus } from "./ui/menus";
+import { whenCanvasFontsReady } from "./ui/canvasText";
 export class Queue {
   public items: { role: string; content: string }[] = [];
 
@@ -79,8 +81,6 @@ let spaceBarPressed = false;
 let canvas: HTMLCanvasElement;
 let circuitBoard: CircuitBoard;
 const inputText = document.querySelector(".docName") as HTMLInputElement;
-import promptAIraw from "./ai/PROMPT.txt?raw";
-const promptAI = promptAIraw || "";
 const storage = document.querySelector(".storage") as HTMLElement;
 const settingsPanel = document.getElementById("settings-panel");
 const sidebar = document.querySelector(".sidebar") as HTMLElement;
@@ -89,6 +89,12 @@ let repository: CircuitRepositoryController;
 let minimap: HTMLCanvasElement;
 
 const authService = AuthService.getInstance();
+
+function escapeHtmlText(text: string): string {
+  const div = document.createElement("div");
+  div.textContent = text;
+  return div.innerHTML;
+}
 
 function syncDocNames() {
   const docNameInputs = document.querySelectorAll(".docName") as NodeListOf<HTMLInputElement>;
@@ -115,6 +121,7 @@ async function initApp() {
 
   initCircuitBoard();
   window.circuitBoard = circuitBoard;
+  whenCanvasFontsReady().then(() => circuitBoard.draw());
   converter = new VerilogCircuitConverter(circuitBoard);
   window.converter = converter;
 
@@ -127,7 +134,7 @@ async function initApp() {
     if (authService.isAuthenticated) {
       repository.open();
     } else {
-      alert("Please sign in to access the circuit repository");
+      notify("Sign in to browse and save circuits.", "info");
     }
   });
 
@@ -166,29 +173,8 @@ async function initApp() {
   syncCanvasWithAnimation();
   setFile();
   setTools();
-
-  try {
-    const helpButton = document.createElement("button");
-    helpButton.className = "help-button";
-    helpButton.innerHTML = "?";
-    helpButton.title = "Help";
-    document.body.appendChild(helpButton);
-
-    const tutorial = new Tutorial();
-
-    helpButton.addEventListener("click", () => {
-      tutorial.goToStep(0);
-      tutorial.show();
-    });
-
-    if (tutorial.shouldShowTutorial()) {
-      setTimeout(() => {
-        tutorial.show();
-      }, 1500);
-    }
-  } catch (error) {
-    Logger.error("Tutorial oluşturma hatası:", error);
-  }
+  setupMenus();
+  setupDialogEscape();
 
   async function verifyAuthToken() {
     try {
@@ -218,6 +204,20 @@ async function initApp() {
     } else {
       Logger.log("User not authenticated");
     }
+  });
+}
+
+/** Escape closes whichever static dialog is open (detect, save, sign-in). */
+function setupDialogEscape() {
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape") return;
+    const saveModal = document.getElementById("save-circuit-modal");
+    if (saveModal?.classList.contains("active")) {
+      saveModal.classList.remove("active");
+      saveModal.style.display = "none";
+    }
+    document.getElementById("detection-modal")?.classList.remove("active");
+    document.getElementById("auth-modal")?.classList.remove("active");
   });
 }
 
@@ -634,7 +634,7 @@ function setupKeyboardShortcuts() {
           event.preventDefault();
 
           if (!authService.isAuthenticated) {
-            alert("You must be logged in to save circuits. Please sign in.");
+            notify("You must be logged in to save circuits. Please sign in.");
             return;
           }
 
@@ -713,27 +713,6 @@ function setupMobileChatBehavior(): void {
   });
 }
 
-function showAIDevNotice() {
-  const existing = document.getElementById("ai-dev-notice");
-  if (existing) {
-    existing.classList.remove("ai-dev-notice--hide");
-    return;
-  }
-  const notice = document.createElement("div");
-  notice.id = "ai-dev-notice";
-  notice.className = "ai-dev-notice";
-  notice.innerHTML = `
-    <strong>AI is under development</strong>
-    <span>Thank you for your patience!</span>
-  `;
-  document.body.appendChild(notice);
-  requestAnimationFrame(() => notice.classList.add("ai-dev-notice--show"));
-  window.setTimeout(() => {
-    notice.classList.add("ai-dev-notice--hide");
-    window.setTimeout(() => notice.remove(), 300);
-  }, 3500);
-}
-
 async function setUpAI() {
   const aiLogo = document.querySelector(".aiLogo") as HTMLElement;
   const chatContainer = document.getElementById("ai-chat-container") as HTMLElement;
@@ -742,7 +721,7 @@ async function setUpAI() {
   const chatInput = document.getElementById("ai-chat-input") as HTMLInputElement;
   const messagesContainer = document.getElementById("ai-chat-messages") as HTMLElement;
 
-  aiAgent = new AIAgent(circuitBoard, queue as Queue, promptAI, imageUploader);
+  aiAgent = new AIAgent(circuitBoard, queue as Queue, imageUploader);
   const userData: {
     authenticated: boolean;
     unlimited: boolean;
@@ -750,54 +729,27 @@ async function setUpAI() {
     resetTime?: string;
     message: string;
   } = await aiAgent.checkRateLimitStatus();
-  let messageText = ` Hello, my name is Logix. I can help you design circuits or explain logic gates. How
-              can I assist you today?`;
+  let messageText = `I can build circuits from a description, Verilog, a truth table or a K-map
+    image, and explain how gates and sequential logic work. What are you working on?`;
 
   if (
     userData.remaining !== undefined &&
     userData.resetTime !== undefined &&
     userData.remaining == 0
   ) {
-    messageText = ` You have reached your daily limit. Please create an account for unlimited access.`;
+    messageText = `You have reached today's limit for guests. Create a free account for unlimited use.`;
   }
   const firstMessageDiv = document.createElement("div");
   firstMessageDiv.className = "ai-message";
   firstMessageDiv.innerHTML = `
-      <div class="ai-avatar">
-              <svg
-                width="200px"
-                height="40px"
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 20 20"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <text
-                  x="0"
-                  y="18"
-                  font-family="Minecraftia"
-                  font-size="20"
-                  fill="currentColor"
-                  stroke="none"
-                  stroke-width="0.5"
-                >
-                  AI
-                </text>
-              </svg>
-            </div>
-            <div class="message-content">${messageText}</div>
+      <div class="ai-avatar">AI</div>
+      <div class="message-content">${messageText}</div>
     `;
   messagesContainer.appendChild(firstMessageDiv);
 
   let lastUploadedImage: string | null = null;
 
   aiLogo.addEventListener("click", function () {
-    if (import.meta.env.LOGICDRAWER_DEV !== "true") {
-      showAIDevNotice();
-      return;
-    }
-
     chatContainer.classList.toggle("open");
 
     if (aiLogo.classList.contains("active")) {
@@ -835,11 +787,7 @@ async function setUpAI() {
       const messageDiv = document.createElement("div");
       messageDiv.className = "ai-message";
       messageDiv.innerHTML = `
-      <div class="ai-avatar">
-        <svg width="200px" height="40px" xmlns="http:
-          <text x="0" y="18" font-size="1.9rem" fill="currentColor" stroke="none" stroke-width="0.5">AI</text>
-        </svg>
-      </div>
+      <div class="ai-avatar">AI</div>
       <div class="message-content">
         <div class="steps-container" id="steps-container"></div>
         <div id="streaming-message"></div>
@@ -847,12 +795,10 @@ async function setUpAI() {
     `;
       messagesContainer.appendChild(messageDiv);
 
-      const streamingMessageElement = messageDiv.querySelector(
-        "#streaming-message"
-      ) as HTMLElement;
+      const streamingMessageElement = messageDiv.querySelector("#streaming-message") as HTMLElement;
       let fullResponse = "";
       let displayedResponse = "";
-      streamingMessageElement.innerHTML = "<strong>Thinking...<strong>";
+      streamingMessageElement.innerHTML = '<span class="step-item">Thinking…</span>';
       const typeQueue = [] as string[];
 
       const typeInterval = setInterval(() => {
@@ -973,7 +919,7 @@ async function setUpAI() {
 
           setTimeout(() => {
             addAIMessage(
-              "I see you've uploaded an image. Would you like me to analyze it, detect a circuit from handdrawn image, or draw circuit from truth table or K-map?"
+              "Image received. Should I analyze it, detect a hand-drawn circuit, or build a circuit from a truth table or K-map in it?"
             );
           }, 1000);
         }
@@ -1033,13 +979,7 @@ async function setUpAI() {
 
     messageDiv.className = "ai-message";
     messageDiv.innerHTML = `
-    <div class="ai-avatar">
-                <svg width = 200px height = 40px xmlns="http:
-              
-            <text x="0" y="18"  font-size="1rem" fill="currentColor" stroke="none" stroke-width="0.5">AI</text>
-            
-          </svg>
-    </div>
+    <div class="ai-avatar">AI</div>
     <div class="message-content">${formatAIResponse(aiText)}</div>
   `;
 
@@ -1098,7 +1038,10 @@ async function setUpAI() {
   }
 
   function formatAIResponse(text: string): string {
-    const normalized = text.replace(/\r\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+    const normalized = text
+      .replace(/\r\n/g, "\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
     if (!normalized) return "";
 
     const lines = normalized.split("\n");
@@ -1315,20 +1258,24 @@ function readJSONFile(file: File) {
       circuitBoard.importCircuit(jsonContent);
 
       Logger.log("Circuit loaded successfully!");
-      alert("Circuit loaded successfully!");
+      notify("Circuit loaded successfully!");
     } catch (error) {
       Logger.error("Error reading or importing JSON file:", error);
-      alert("Error loading circuit file. Please check if it's a valid circuit JSON.");
+      notify("Error loading circuit file. Please check if it's a valid circuit JSON.");
     }
   };
 
   reader.onerror = function () {
     Logger.error("Failed to read file");
-    alert("Failed to read circuit file");
+    notify("Failed to read circuit file");
   };
 
   reader.readAsText(file);
 }
+
+const DEFAULT_CANVAS_COLOR = "#1e1e1e";
+const CANVAS_COLORS = ["#1e1e1e", "#141414", "#f0f5f9"];
+const MINIMAP_SIZES: Record<string, number> = { small: 120, medium: 200, large: 280 };
 
 function setupSettings() {
   const settingsIcon = document.querySelector(".settings-icon");
@@ -1338,64 +1285,86 @@ function setupSettings() {
   const minimapSizeSelect = document.getElementById("minimap-size") as HTMLSelectElement;
   const showGridToggle = document.getElementById("show-grid") as HTMLInputElement;
   const minimapElement = document.querySelector(".minimap") as HTMLElement;
-  const canvasBackground = document.getElementById("canvasBackground") as HTMLInputElement;
+  const canvasBackground = document.getElementById("canvasBackground") as HTMLSelectElement;
 
   settingsIcon?.addEventListener("click", () => {
-    settingsPanel?.classList.add("active");
+    settingsPanel?.classList.toggle("active");
   });
 
   closeSettings?.addEventListener("click", () => {
     settingsPanel?.classList.remove("active");
   });
 
-  showMinimapToggle?.addEventListener("change", () => {
-    if (minimapElement) {
-      minimapElement.style.display = showMinimapToggle.checked ? "block" : "none";
-    }
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") settingsPanel?.classList.remove("active");
   });
 
+  // The floating buttons sit above the minimap; keep them there when it changes.
+  const updateMinimapLayout = () => {
+    const visible = showMinimapToggle?.checked ?? true;
+    const size = MINIMAP_SIZES[minimapSizeSelect?.value ?? "medium"] ?? 200;
+    if (minimapElement) {
+      minimapElement.style.display = visible ? "block" : "none";
+      minimapElement.style.width = `${size}px`;
+      minimapElement.style.height = `${size}px`;
+    }
+    document.documentElement.style.setProperty("--minimap-h", visible ? `${size}px` : "-8px");
+  };
+
+  showMinimapToggle?.addEventListener("change", updateMinimapLayout);
+  showMinimapToggle?.addEventListener("change", () => circuitBoard.resizeCanvas());
   minimapSizeSelect?.addEventListener("change", () => {
-    if (minimapElement) {
-      switch (minimapSizeSelect.value) {
-        case "small":
-          minimapElement.style.height = "100px";
-          minimapElement.style.width = "100px";
-          break;
-        case "medium":
-          minimapElement.style.height = "200px";
-          minimapElement.style.width = "200px";
-          break;
-        case "large":
-          minimapElement.style.height = "300px";
-          minimapElement.style.width = "300px";
-          break;
-      }
-
-      circuitBoard.draw();
-    }
+    updateMinimapLayout();
+    circuitBoard.resizeCanvas();
   });
+  updateMinimapLayout();
+  circuitBoard.resizeCanvas();
+
+  const applyCanvasColor = (color: string) => {
+    circuitBoard.canvas.style.backgroundColor = color;
+    circuitBoard.minimap.style.backgroundColor = color;
+    document.documentElement.style.setProperty("--canvas-bg", color);
+  };
+
   canvasBackground?.addEventListener("change", () => {
     const selectedColor = canvasBackground.value;
-    circuitBoard.canvas.style.backgroundColor = selectedColor;
-    circuitBoard.minimap.style.backgroundColor = selectedColor;
+    applyCanvasColor(selectedColor);
     circuitBoard.draw();
     localStorage.setItem("canvasBackgroundColor", selectedColor);
-    document.documentElement.style.setProperty("--canvas-bg", selectedColor);
   });
+
+  // Colors from removed options (forest, midnight, old dark) fall back to the default graphite.
   const savedColor = localStorage.getItem("canvasBackgroundColor");
-  if (savedColor) {
-    circuitBoard.canvas.style.backgroundColor = savedColor;
-    circuitBoard.minimap.style.backgroundColor = savedColor;
-    canvasBackground.value = savedColor;
-  } else {
-    circuitBoard.canvas.style.backgroundColor = "#1e1e1e";
-    circuitBoard.minimap.style.backgroundColor = "#1e1e1e";
-  }
+  const canvasColor =
+    savedColor && CANVAS_COLORS.includes(savedColor) ? savedColor : DEFAULT_CANVAS_COLOR;
+  applyCanvasColor(canvasColor);
+  if (canvasBackground) canvasBackground.value = canvasColor;
 
   showGridToggle?.addEventListener("change", () => {
     circuitBoard.grid = showGridToggle.checked;
     circuitBoard.draw();
   });
+}
+
+function createProcessingCard(imageData: string, message: string): HTMLElement {
+  const card = document.createElement("div");
+  card.className = "processing-card";
+
+  const img = document.createElement("img");
+  img.src = imageData;
+  img.alt = "Uploaded image";
+
+  const row = document.createElement("div");
+  row.className = "processing-row";
+  const spinner = document.createElement("div");
+  spinner.className = "spinner";
+  const label = document.createElement("span");
+  label.textContent = message;
+  row.append(spinner, label);
+
+  card.append(img, row);
+  document.body.appendChild(card);
+  return card;
 }
 
 function setTools() {
@@ -1407,22 +1376,6 @@ function setTools() {
     Logger.warn("Tools elements not found in HTML");
     return;
   }
-  toolsButton.addEventListener("click", function (e) {
-    e.stopPropagation();
-    toolsDropdown.classList.toggle("show");
-  });
-  document.addEventListener("click", function () {
-    toolsDropdown.classList.remove("show");
-  });
-  toolsButton.addEventListener("mouseenter", () => {
-    toolsDropdown.classList.toggle("show");
-  });
-  toolsDropdown.addEventListener("mouseleave", () => {
-    toolsDropdown.classList.remove("show");
-  });
-  toolsDropdown.addEventListener("click", function (e) {
-    e.stopPropagation();
-  });
 
   toolsOptions.forEach(option => {
     option.addEventListener("click", function () {
@@ -1457,42 +1410,16 @@ function setTools() {
               if (typeof e.target.result === "string") {
                 const imageData = e.target.result;
 
-                const previewContainer = document.createElement("div");
-                previewContainer.className = "image-preview-container";
-                previewContainer.style.position = "fixed";
-                previewContainer.style.top = "50%";
-                previewContainer.style.right = "10%";
-                previewContainer.style.transform = "translate(-50%, -50%)";
-                previewContainer.style.backgroundColor = "#2a2a2a";
-                previewContainer.style.padding = "20px";
-                previewContainer.style.borderRadius = "8px";
-                previewContainer.style.boxShadow = "0 4px 15px rgba(0, 0, 0, 0.5)";
-                previewContainer.style.zIndex = "10000";
-                previewContainer.style.maxWidth = "80%";
-                previewContainer.style.textAlign = "center";
-
-                const title = document.createElement("h3");
-                title.textContent = "Truth Table Image Preview";
-                title.style.color = "#fff";
-                title.style.marginBottom = "15px";
-                previewContainer.appendChild(title);
-
-                const img = document.createElement("img");
-                img.src = imageData;
-                img.style.maxWidth = "100%";
-                img.style.maxHeight = "60vh";
-                img.style.border = "1px solid #444";
-                img.style.borderRadius = "4px";
-                previewContainer.appendChild(img);
-
-                document.body.appendChild(previewContainer);
+                const previewContainer = createProcessingCard(
+                  imageData,
+                  "Reading the truth table…"
+                );
 
                 const context = {
                   message: "Analyze this truth table image",
                   image: imageData,
                   circuitBoard: circuitBoard,
                   queue: queue,
-                  promptAI: promptAI,
                   imageUploader: imageUploader,
                 };
 
@@ -1500,13 +1427,18 @@ function setTools() {
 
                 if (!ttTool) {
                   Logger.error("Truth Table tool not found");
-                  alert("Truth Table tool is not available.");
+                  previewContainer.remove();
+                  notify("Truth table tool is not available.", "error");
                   return;
                 }
-                const result = await ttTool.execute(context);
-                document.body.removeChild(previewContainer);
-
-                alert(result);
+                try {
+                  const result = await ttTool.execute(context);
+                  notify(result);
+                } catch (error) {
+                  notify(`Could not read the image: ${error}`, "error");
+                } finally {
+                  previewContainer.remove();
+                }
               }
             }
             document.body.removeChild(fileInput);
@@ -1533,55 +1465,31 @@ function setTools() {
               if (typeof e.target.result === "string") {
                 const imageData = e.target.result;
 
-                const previewContainer = document.createElement("div");
-                previewContainer.className = "image-preview-container";
-                previewContainer.style.position = "fixed";
-                previewContainer.style.top = "50%";
-                previewContainer.style.right = "10%";
-                previewContainer.style.transform = "translate(-50%, -50%)";
-                previewContainer.style.backgroundColor = "#2a2a2a";
-                previewContainer.style.padding = "20px";
-                previewContainer.style.borderRadius = "8px";
-                previewContainer.style.boxShadow = "0 4px 15px rgba(0, 0, 0, 0.5)";
-                previewContainer.style.zIndex = "10000";
-                previewContainer.style.maxWidth = "80%";
-                previewContainer.style.textAlign = "center";
-
-                const title = document.createElement("h3");
-                title.textContent = "Truth Table Image Preview";
-                title.style.color = "#fff";
-                title.style.marginBottom = "15px";
-                previewContainer.appendChild(title);
-
-                const img = document.createElement("img");
-                img.src = imageData;
-                img.style.maxWidth = "100%";
-                img.style.maxHeight = "60vh";
-                img.style.border = "1px solid #444";
-                img.style.borderRadius = "4px";
-                previewContainer.appendChild(img);
-
-                document.body.appendChild(previewContainer);
+                const previewContainer = createProcessingCard(imageData, "Reading the K-map…");
 
                 const context = {
                   message: "Analyze this K-map image",
                   image: imageData,
                   circuitBoard: circuitBoard,
                   queue: queue,
-                  promptAI: promptAI,
                   imageUploader: imageUploader,
                 };
 
                 const kmapTool = aiAgent.tools.get("KMAP_IMAGE");
                 if (!kmapTool) {
                   Logger.error("K-map tool not found");
-                  alert("K-map tool is not available.");
+                  previewContainer.remove();
+                  notify("K-map tool is not available.", "error");
                   return;
                 }
-                const result = await kmapTool.execute(context);
-                document.body.removeChild(previewContainer);
-
-                alert(result);
+                try {
+                  const result = await kmapTool.execute(context);
+                  notify(result);
+                } catch (error) {
+                  notify(`Could not read the image: ${error}`, "error");
+                } finally {
+                  previewContainer.remove();
+                }
               }
             }
             document.body.removeChild(fileInput);
@@ -1591,7 +1499,6 @@ function setTools() {
 
         fileInput.click();
       }
-      toolsDropdown.classList.remove("show");
     });
   });
 }
@@ -1672,7 +1579,7 @@ function setupDetectionModal() {
 
   function handleFile(file: File) {
     if (!file.type.startsWith("image/")) {
-      alert("Please upload an image file.");
+      notify("Please upload an image file.");
       return;
     }
     currentFile = file;
@@ -1708,11 +1615,11 @@ function setupDetectionModal() {
 
     try {
       const result = await imageUploader.handleImageUpload(currentFile);
-      alert(result);
+      notify(result);
       detectionModal.classList.remove("active");
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error);
-      alert(`Analysis failed: ${errorMessage}`);
+      notify(`Analysis failed: ${errorMessage}`);
     } finally {
       loadingIndicator.style.display = "none";
       removeImageButton.click();
@@ -1728,22 +1635,6 @@ function setFile() {
     Logger.warn("File elements not found in HTML");
     return;
   }
-  fileButton.addEventListener("click", function (e) {
-    e.stopPropagation();
-    fileDropdown.classList.toggle("show");
-  });
-  document.addEventListener("click", function () {
-    fileDropdown.classList.remove("show");
-  });
-  fileButton.addEventListener("mouseenter", () => {
-    fileDropdown.classList.toggle("show");
-  });
-  fileDropdown.addEventListener("mouseleave", () => {
-    fileDropdown.classList.remove("show");
-  });
-  fileDropdown.addEventListener("click", function (e) {
-    e.stopPropagation();
-  });
 
   fileOptions.forEach(option => {
     option.addEventListener("click", function () {
@@ -1758,7 +1649,7 @@ function setFile() {
         fileInput?.click();
       } else if (selectedFile === "save") {
         if (!authService.isAuthenticated) {
-          alert("You must be logged in to save circuits. Please sign in.");
+          notify("You must be logged in to save circuits. Please sign in.");
           return;
         }
         var text = inputText.value;
@@ -1775,7 +1666,6 @@ function setFile() {
       } else if (selectedFile === "new") {
         clearCircuitAndDismissStarterCircuit();
       }
-      fileDropdown.classList.remove("show");
     });
   });
 }
@@ -1798,7 +1688,7 @@ function updateUserInterface(isLoggedIn: boolean, userName?: string) {
 
     newAuthButton.addEventListener("click", toggleProfileDropdown);
   } else {
-    newAuthButton.textContent = "Sign In";
+    newAuthButton.textContent = "Sign in";
     newAuthButton.classList.remove("logged-in");
 
     newAuthButton.addEventListener("click", showAuthModal);
@@ -1812,7 +1702,7 @@ function setMobile() {
   mainMenuItems.forEach(item => {
     item.addEventListener("click", function (this: HTMLElement) {
       const action = this.getAttribute("data-item");
-      Logger.log(`Ana menü öğesi tıklandı: ${action}`);
+      Logger.log(`Mobile menu item clicked: ${action}`);
 
       switch (action) {
         case "circuits":
@@ -1840,89 +1730,28 @@ function setMobile() {
       document.body.classList.remove("menu-open");
     });
   });
-  const mainMenuItemsWithSubMenus = document.querySelectorAll(".mobile-menu-item.has-submenu");
+  // Submenu entries forward to the desktop menu items, so both menus share one code path.
+  const closeMobileMenu = () => {
+    document.getElementById("mobile-menu")?.classList.remove("open");
+    document.body.classList.remove("menu-open");
+  };
 
-  mainMenuItemsWithSubMenus.forEach(item => {
-    item.addEventListener("click", function (this: HTMLElement) {
-      const submenu = this.getAttribute("data-item");
+  document.querySelectorAll<HTMLElement>(".mobile-submenu-item").forEach(option => {
+    option.addEventListener("click", event => {
+      event.stopPropagation();
+      const fileAction = option.getAttribute("data");
+      const toolAction = option.getAttribute("data-tool");
+      const themeName = option.getAttribute("data-theme");
 
-      switch (submenu) {
-        case "tools":
-          //: TODO
-          break;
-
-        case "file":
-          const filesSubMenu = item.querySelector(".mobile-submenu");
-          var fileOptions = filesSubMenu?.querySelectorAll(
-            ".mobile-submenu-item"
-          ) as NodeListOf<HTMLElement>;
-          fileOptions.forEach(option => {
-            option.addEventListener("click", function (this: HTMLElement) {
-              const selectedFile = this.getAttribute("data");
-              if (!selectedFile) return;
-
-              fileOptions.forEach(opt => opt.classList.remove("active"));
-
-              this.classList.add("active");
-
-              if (selectedFile === "load") {
-                fileInput?.click();
-              } else if (selectedFile === "save") {
-                if (!authService.isAuthenticated) {
-                  alert("You must be logged in to save circuits. Please sign in.");
-                  return;
-                }
-                var text = inputText.value;
-                if (text === "") {
-                  text = "circuit";
-                }
-                showSaveModal(text);
-              } else if (selectedFile === "saveas") {
-                var text = inputText.value;
-                if (text === "") {
-                  text = "circuit";
-                }
-                circuitBoard.saveToFile(text + ".json");
-              } else if (selectedFile === "new") {
-                clearCircuitAndDismissStarterCircuit();
-              }
-            });
-          });
-
-          break;
-
-        case "themes":
-          const themesSubMenu = item.querySelector(".mobile-submenu");
-          var themeOptions = themesSubMenu?.querySelectorAll(
-            ".mobile-submenu-item"
-          ) as NodeListOf<HTMLElement>;
-          themeOptions.forEach(option => {
-            option.addEventListener("click", function (this: HTMLElement) {
-              const selectedTheme = this.getAttribute("data-theme");
-              if (!selectedTheme) return;
-
-              themeOptions.forEach(opt => opt.classList.remove("active"));
-
-              this.classList.add("active");
-
-              switch (selectedTheme) {
-                case "dark":
-                  applyTheme("dark");
-                  break;
-                case "light":
-                  applyTheme("light");
-                  break;
-                case "forest":
-                  applyTheme("forest");
-                  break;
-                case "midnight":
-                  applyTheme("midnight");
-                  break;
-              }
-            });
-          });
-          break;
+      if (fileAction) {
+        document.querySelector<HTMLElement>(`.fileOption[data="${fileAction}"]`)?.click();
+      } else if (toolAction) {
+        document.querySelector<HTMLElement>(`.tools-option[data-tool="${toolAction}"]`)?.click();
+      } else if (themeName) {
+        applyTheme(themeName);
+        return;
       }
+      closeMobileMenu();
     });
   });
 }
@@ -1940,9 +1769,10 @@ function setUpLoginAndSignup() {
   const addAuthButton = () => {
     const rightContainer = document.querySelector(".rightContainer");
     if (rightContainer) {
-      const authButton = document.createElement("div");
-      authButton.className = "storage";
-      authButton.textContent = "Sign In";
+      const authButton = document.createElement("button");
+      authButton.type = "button";
+      authButton.className = "account-button";
+      authButton.textContent = "Sign in";
       authButton.id = "auth-button";
 
       rightContainer.append(authButton);
@@ -1995,7 +1825,7 @@ function setUpLoginAndSignup() {
 
       newAuthButton.addEventListener("click", toggleProfileDropdown);
     } else {
-      newAuthButton.textContent = "Sign In";
+      newAuthButton.textContent = "Sign in";
       newAuthButton.classList.remove("logged-in");
 
       newAuthButton.addEventListener("click", showAuthModal);
@@ -2023,7 +1853,7 @@ function setUpLoginAndSignup() {
 
     profileDropdown.innerHTML = `
     <div class="profile-header">
-      <div class="profile-name">${user.name}</div>
+      <div class="profile-name">${escapeHtmlText(user.name)}</div>
     </div>
     <div class="profile-option" id="logout-option">Sign Out</div>
   `;
@@ -2031,11 +1861,9 @@ function setUpLoginAndSignup() {
     const authButton = document.getElementById("auth-button");
     if (authButton) {
       const rect = authButton.getBoundingClientRect();
-      profileDropdown.style.position = "absolute";
       profileDropdown.style.top = rect.bottom + "px";
       profileDropdown.style.right = window.innerWidth - rect.right + "px";
     }
-    profileDropdown.style.cursor = "pointer";
 
     document.body.appendChild(profileDropdown);
 
@@ -2058,31 +1886,31 @@ function setUpLoginAndSignup() {
       const password = passwordInput.value;
 
       if (!name || !password) {
-        alert("Lütfen tüm alanları doldurun");
+        notify("Enter your username and password.", "error");
         return;
       }
 
       const loginBtn = document.getElementById("login-button") as HTMLButtonElement;
       loginBtn.disabled = true;
-      loginBtn.textContent = "Giriş yapılıyor...";
+      loginBtn.textContent = "Signing in…";
 
       const success = await authService.login(name, password);
 
       loginBtn.disabled = false;
-      loginBtn.textContent = "Sign In";
+      loginBtn.textContent = "Sign in";
 
       if (success) {
         updateUserInterface(true, authService.currentUser?.name);
         hideAuthModal();
         repository.refresh();
-        alert("Login successful!");
+        notify(`Signed in as ${authService.currentUser?.name ?? "you"}.`, "success");
       } else {
-        alert("Login failed. Please check your credentials and try again.");
+        notify("Login failed. Please check your credentials and try again.");
       }
     } catch (error) {
       Logger.error("Login error:", error);
       const e = error as Error;
-      alert(`Login failed: ${e.message}`);
+      notify(`Login failed: ${e.message}`);
     }
   }
 
@@ -2099,18 +1927,18 @@ function setUpLoginAndSignup() {
       const confirmPassword = confirmPasswordInput.value;
 
       if (!name || !password || !confirmPassword) {
-        alert("Lütfen tüm alanları doldurun");
+        notify("Fill in all fields.", "error");
         return;
       }
 
       if (password !== confirmPassword) {
-        alert("Şifreler eşleşmiyor");
+        notify("The passwords do not match.", "error");
         return;
       }
 
       const signupBtn = document.getElementById("signup-button") as HTMLButtonElement;
       signupBtn.disabled = true;
-      signupBtn.textContent = "Hesap oluşturuluyor...";
+      signupBtn.textContent = "Creating account…";
 
       const response = await fetch(`${apiBaseUrl}/api/auth/register`, {
         method: "POST",
@@ -2121,7 +1949,7 @@ function setUpLoginAndSignup() {
       });
 
       signupBtn.disabled = false;
-      signupBtn.textContent = "Create Account";
+      signupBtn.textContent = "Create account";
 
       if (!response.ok) {
         const errorData = await response.json();
@@ -2132,10 +1960,10 @@ function setUpLoginAndSignup() {
 
       (document.getElementById("login-name") as HTMLInputElement).value = name;
 
-      alert("Hesap başarıyla oluşturuldu! Lütfen giriş yapın.");
+      notify("Account created. You can sign in now.", "success");
     } catch (error) {
       Logger.error("Signup error:", error);
-      alert(`Kayıt başarısız: ${error}`);
+      notify(`Sign-up failed: ${error}`, "error");
     }
   }
 
@@ -2153,13 +1981,13 @@ function setUpLoginAndSignup() {
 
         repository.refresh();
 
-        alert("You have been logged out successfully");
+        notify("Signed out.", "info");
       } else {
-        alert("Logout failed. Please try again.");
+        notify("Logout failed. Please try again.");
       }
     } catch (error) {
       Logger.error("Logout error:", error);
-      alert("Error during logout. Please try again.");
+      notify("Error during logout. Please try again.");
     }
   }
 
@@ -2199,7 +2027,7 @@ async function saveToMongoDB(
 ) {
   try {
     if (!authService.isAuthenticated) {
-      alert("You must be logged in to save circuits. Please sign in.");
+      notify("You must be logged in to save circuits. Please sign in.");
       return;
     }
 
@@ -2271,7 +2099,7 @@ async function saveToMongoDB(
 
         if (updateResponse.ok) {
           Logger.log("Circuit updated successfully");
-          alert(`Circuit "${name}" updated successfully`);
+          notify(`Circuit "${name}" updated successfully`);
           return;
         } else {
           Logger.log("Failed to update, creating new circuit");
@@ -2319,7 +2147,7 @@ async function saveToMongoDB(
     if (!response.ok) {
       const errorText = await response.text();
       Logger.error("Server error:", response.status, errorText);
-      alert(`Failed to save circuit: ${errorText}`);
+      notify(`Failed to save circuit: ${errorText}`);
       return;
     }
 
@@ -2329,13 +2157,13 @@ async function saveToMongoDB(
 
       localStorage.setItem("currentCircuitId", newCircuit._id);
       localStorage.setItem("currentCircuitName", data.name);
-      alert(`Circuit "${data.name}" saved successfully`);
+      notify(`Circuit "${data.name}" saved successfully`);
     } else {
-      alert("Failed to save circuit");
+      notify("Failed to save circuit");
     }
   } catch (error: any) {
     Logger.error("Error saving circuit:", error);
-    alert(`Error saving circuit: ${error.message}`);
+    notify(`Error saving circuit: ${error.message}`);
   }
 }
 
@@ -2386,13 +2214,13 @@ async function handleLogout() {
 
       repository.refresh();
 
-      alert("You have been logged out successfully");
+      notify("Signed out.", "info");
     } else {
-      alert("Logout failed. Please try again.");
+      notify("Logout failed. Please try again.");
     }
   } catch (error) {
     Logger.error("Logout error:", error);
-    alert("Error during logout. Please try again.");
+    notify("Error during logout. Please try again.");
   }
 }
 function toggleProfileDropdown(event: MouseEvent) {
@@ -2409,7 +2237,7 @@ function toggleProfileDropdown(event: MouseEvent) {
     authService.logout();
     const authButton = document.getElementById("auth-button");
     if (authButton) {
-      authButton.textContent = "Sign In";
+      authButton.textContent = "Sign in";
       authButton.classList.remove("logged-in");
       authButton.onclick = showAuthModal;
     }
@@ -2422,7 +2250,7 @@ function toggleProfileDropdown(event: MouseEvent) {
 
   profileDropdown.innerHTML = `
     <div class="profile-header">
-      <div class="profile-name">${user.name}</div>
+      <div class="profile-name">${escapeHtmlText(user.name)}</div>
     </div>
     <div class="profile-option" id="my-circuits-option">My Circuits</div>
     <div class="profile-option" id="logout-option">Sign Out</div>
@@ -2431,11 +2259,9 @@ function toggleProfileDropdown(event: MouseEvent) {
   const authButton = document.getElementById("auth-button");
   if (authButton) {
     const rect = authButton.getBoundingClientRect();
-    profileDropdown.style.position = "absolute";
     profileDropdown.style.top = rect.bottom + "px";
     profileDropdown.style.right = window.innerWidth - rect.right + "px";
   }
-  profileDropdown.style.cursor = "pointer";
 
   document.body.appendChild(profileDropdown);
 
@@ -2475,138 +2301,55 @@ function showAuthModal() {
     }
   }
 }
-function setTheme() {
-  const themeButton = document.querySelector(".Theme") as HTMLElement;
-  const themeDropdown = document.querySelector(".theme-dropdown") as HTMLElement;
-  const themeOptions = document.querySelectorAll(".theme-option") as NodeListOf<HTMLElement>;
+const THEMES = ["dark", "light"] as const;
+type ThemeName = (typeof THEMES)[number];
 
-  if (!themeButton || !themeDropdown) {
-    Logger.warn("Theme elements not found in HTML");
-    return;
-  }
-
-  themeButton.addEventListener("click", function (e) {
-    e.stopPropagation();
-    themeDropdown.classList.toggle("show");
-  });
-  themeButton.addEventListener("mouseenter", () => {
-    themeDropdown.classList.toggle("show");
-  });
-  themeDropdown.addEventListener("mouseleave", () => {
-    themeDropdown.classList.remove("show");
-  });
-
-  document.addEventListener("click", function () {
-    themeDropdown.classList.remove("show");
-  });
-
-  themeDropdown.addEventListener("click", function (e) {
-    e.stopPropagation();
-  });
-
-  themeOptions.forEach(option => {
-    option.addEventListener("click", function () {
-      const selectedTheme = this.getAttribute("data-theme");
-      if (!selectedTheme) return;
-
-      themeOptions.forEach(opt => opt.classList.remove("active"));
-
-      this.classList.add("active");
-
-      applyTheme(selectedTheme);
-      themeDropdown.classList.remove("show");
-    });
-  });
-
-  const savedTheme = localStorage.getItem("selectedTheme");
-  if (savedTheme) {
-    applyTheme(savedTheme);
-
-    const activeOption = document.querySelector(`.theme-option[data-theme="${savedTheme}"]`);
-    if (activeOption) {
-      activeOption.classList.add("active");
-    }
-  } else {
-    const defaultOption = document.querySelector('.theme-option[data-theme="midnight"]');
-    if (defaultOption) {
-      defaultOption.classList.add("active");
-      applyTheme("midnight");
-    }
-  }
+/** Older versions offered "forest" and "midnight"; both map to the gray dark theme. */
+function normalizeTheme(themeName: string | null): ThemeName {
+  return themeName === "light" ? "light" : "dark";
 }
+
+function setTheme() {
+  const themeSelect = document.getElementById("theme-select") as HTMLSelectElement | null;
+  const theme = normalizeTheme(localStorage.getItem("selectedTheme"));
+  applyTheme(theme);
+
+  themeSelect?.addEventListener("change", () => {
+    applyTheme(themeSelect.value);
+  });
+}
+
 function applyTheme(themeName: string): void {
-  Logger.log(`Applying theme: ${themeName}`);
+  const theme = normalizeTheme(themeName);
+  Logger.log(`Applying theme: ${theme}`);
 
   document.body.classList.remove("theme-dark", "theme-light", "theme-forest", "theme-midnight");
+  document.body.classList.add(`theme-${theme}`);
 
-  document.body.classList.add(`theme-${themeName}`);
+  // Earlier versions wrote theme colors inline on <html>; they would override the tokens.
+  const legacyProperties = [
+    "--bg-color",
+    "--text-color",
+    "--component-bg",
+    "--border-color",
+    "--secondary-bg",
+    "--input-bg",
+    "--ide-editor-bg",
+    "--ide-gutter-bg",
+    "--ide-line-number-color",
+    "--ide-caret-color",
+    "--ide-text-color",
+    "--ide-selection-color",
+  ];
+  legacyProperties.forEach(name => document.documentElement.style.removeProperty(name));
 
-  switch (themeName) {
-    case "light":
-      document.documentElement.style.setProperty("--bg-color", "#f0f5f9");
-      document.documentElement.style.setProperty("--text-color", "#333333");
-      document.documentElement.style.setProperty("--component-bg", "#ffffff");
-      document.documentElement.style.setProperty("--border-color", "#cccccc");
-      document.documentElement.style.setProperty("--secondary-bg", "#e9ecef");
-      document.documentElement.style.setProperty("--input-bg", "#2a2b2b");
-      document.documentElement.style.setProperty("--ide-editor-bg", "#f5f5f5");
-      document.documentElement.style.setProperty("--ide-gutter-bg", "#eaeaea");
-      document.documentElement.style.setProperty("--ide-line-number-color", "#999999");
-      document.documentElement.style.setProperty("--ide-caret-color", "#333333");
-      document.documentElement.style.setProperty("--ide-text-color", "#24292e");
-      document.documentElement.style.setProperty("--ide-selection-color", "rgba(0, 100, 200, 0.2)");
-      break;
-    case "dark":
-      document.documentElement.style.setProperty("--bg-color", "#181818");
-      document.documentElement.style.setProperty("--text-color", "#e0e0e0");
-      document.documentElement.style.setProperty("--component-bg", "#353535");
-      document.documentElement.style.setProperty("--border-color", "#444444");
-      document.documentElement.style.setProperty("--secondary-bg", "#2c2c2c");
-      document.documentElement.style.setProperty("--input-bg", "#D1F2EB");
-      document.documentElement.style.setProperty("--ide-editor-bg", "#1e1e1e");
-      document.documentElement.style.setProperty("--ide-gutter-bg", "#181818");
-      document.documentElement.style.setProperty("--ide-line-number-color", "#555555");
-      document.documentElement.style.setProperty("--ide-caret-color", "#e0e0e0");
-      document.documentElement.style.setProperty("--ide-text-color", "#f8f8f2");
-      document.documentElement.style.setProperty(
-        "--ide-selection-color",
-        "rgba(255, 255, 255, 0.15)"
-      );
-      break;
-    case "forest":
-      document.documentElement.style.setProperty("--bg-color", "#021e14");
-      document.documentElement.style.setProperty("--text-color", "#e0f2f1");
-      document.documentElement.style.setProperty("--component-bg", "#0B6E4F");
-      document.documentElement.style.setProperty("--border-color", "#2a4e3e");
-      document.documentElement.style.setProperty("--secondary-bg", "#0c2e1f");
-      document.documentElement.style.setProperty("--input-bg", "#D1F2EB");
-      document.documentElement.style.setProperty("--ide-editor-bg", "#0a1f14");
-      document.documentElement.style.setProperty("--ide-gutter-bg", "#071810");
-      document.documentElement.style.setProperty("--ide-line-number-color", "#2a6b4a");
-      document.documentElement.style.setProperty("--ide-caret-color", "#e0f2f1");
-      document.documentElement.style.setProperty("--ide-text-color", "#f8f8f2");
-      document.documentElement.style.setProperty("--ide-selection-color", "rgba(11, 110, 79, 0.3)");
-      break;
-    case "midnight":
-      document.documentElement.style.setProperty("--bg-color", "#0f2027");
-      document.documentElement.style.setProperty("--text-color", "#e0f2f1");
-      document.documentElement.style.setProperty("--component-bg", "#203a43");
-      document.documentElement.style.setProperty("--border-color", "#2c5364");
-      document.documentElement.style.setProperty("--secondary-bg", "#192f38");
-      document.documentElement.style.setProperty("--input-bg", "#D1F2EB");
-      document.documentElement.style.setProperty("--ide-editor-bg", "#0d1b22");
-      document.documentElement.style.setProperty("--ide-gutter-bg", "#0a161c");
-      document.documentElement.style.setProperty("--ide-line-number-color", "#3a5a6a");
-      document.documentElement.style.setProperty("--ide-caret-color", "#e0f2f1");
-      document.documentElement.style.setProperty("--ide-text-color", "#f8f8f2");
-      document.documentElement.style.setProperty(
-        "--ide-selection-color",
-        "rgba(66, 124, 176, 0.3)"
-      );
-      break;
-  }
+  const themeSelect = document.getElementById("theme-select") as HTMLSelectElement | null;
+  if (themeSelect) themeSelect.value = theme;
+  document
+    .querySelectorAll<HTMLElement>(".mobile-submenu-item[data-theme]")
+    .forEach(option => option.classList.toggle("active", option.dataset.theme === theme));
 
-  localStorage.setItem("selectedTheme", themeName);
+  localStorage.setItem("selectedTheme", theme);
 }
 
 inputText.addEventListener("keydown", event => {
@@ -2624,7 +2367,7 @@ function saveToLocalStorage(key = "history"): void {
     const queueString = JSON.stringify(aiAgent.queue);
     localStorage.setItem(key, queueString);
   } catch (error) {
-    Logger.error("Local storage'a kaydetme hatası:", error);
+    Logger.error("Failed to save to local storage:", error);
   }
 }
 
@@ -2666,7 +2409,7 @@ function setupSaveModal() {
     const isPublic = visibilitySelect ? visibilitySelect.value === "public" : true;
 
     if (!name) {
-      alert("Please enter a circuit name");
+      notify("Please enter a circuit name");
       return;
     }
 

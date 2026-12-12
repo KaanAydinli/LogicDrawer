@@ -1,4 +1,5 @@
 import { Component, Point } from "../Component";
+import { drawCenteredText, monoFont } from "../../ui/canvasText";
 import { BitArray, bitsToNumber } from "../MultibitTypes";
 
 export class HexDigit extends Component {
@@ -73,21 +74,20 @@ export class HexDigit extends Component {
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "64px Minecraftia";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(this.value, x + width / 2 + 2, y + height / 2);
+    const hasWidthLabel = Array.isArray(this.inputs[0].value) && this.inputs[0].value.length > 0;
 
-    if (Array.isArray(this.inputs[0].value) && this.inputs[0].value.length > 0) {
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "10px Arial";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(
-        `${this.inputs[0].value.length}b`,
-        this.position.x + this.size.width / 2,
-        this.position.y + this.size.height - 10
+    ctx.fillStyle = "#ffffff";
+    ctx.font = monoFont(36, 500);
+    drawCenteredText(ctx, this.value, x + width / 2, y + height / 2 - (hasWidthLabel ? 4 : 0));
+
+    if (hasWidthLabel) {
+      ctx.fillStyle = "#9a9a9a";
+      ctx.font = monoFont(9);
+      drawCenteredText(
+        ctx,
+        `${(this.inputs[0].value as boolean[]).length}b`,
+        x + width / 2,
+        y + height - 8
       );
     }
 

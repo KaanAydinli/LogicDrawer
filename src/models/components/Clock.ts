@@ -1,4 +1,5 @@
 import { Component, Point } from "../Component";
+import { drawCenteredText, monoFont, sansFont, viewTransform } from "../../ui/canvasText";
 import { CircuitBoard } from "../CircuitBoard";
 
 export class Clock extends Component {
@@ -71,20 +72,16 @@ export class Clock extends Component {
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    ctx.fillStyle = this.editMode ? "#4477ff" : "#ffffff";
-    ctx.font = this.editMode ? "bold 14px Arial" : "14px Arial";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-
-    const displayText = this.interval + "";
-    ctx.fillText(displayText, x + width / 2 + 10, y + height / 2);
+    ctx.fillStyle = this.editMode ? "#50C878" : "#ffffff";
+    ctx.font = monoFont(13, this.editMode ? 600 : 500);
+    drawCenteredText(ctx, `${this.interval}`, x + width / 2 + 10, y + height / 2);
 
     ctx.fillStyle = "#aaaaaa";
-    ctx.font = "10px Arial";
-    ctx.fillText("ms", x + width / 2 + 10, y + height / 2 + 15);
+    ctx.font = sansFont(10);
+    drawCenteredText(ctx, "ms", x + width / 2 + 10, y + height / 2 + 15);
 
     ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 12px Arial";
+    ctx.font = sansFont(12, 600);
     ctx.textAlign = "center";
     ctx.fillText("CLK", x + width / 2, y + 15);
 
@@ -178,31 +175,27 @@ export class Clock extends Component {
    */
   private showEditor(canvas: HTMLCanvasElement): void {
     this.editor = document.createElement("textarea");
-    const scale = canvas.getContext("2d")?.getTransform().a || 1;
+    const { scale, offsetX, offsetY } = viewTransform(canvas);
+    const canvasRect = canvas.getBoundingClientRect();
+    const fieldHeight = 24;
 
     this.editor.value = this.interval + "";
-    this.editor.style.position = "absolute";
-    this.editor.style.left = `${this.position.x / scale}px`;
-    this.editor.style.top = `${(this.position.y - this.size.height / 2) / scale}px`;
-    this.editor.style.width = `${(this.size.width + 20) * scale}px`;
-    this.editor.style.height = `${(this.size.height + 10) * scale}px`;
-    this.editor.style.fontSize = `${12 * scale}px`;
-    this.editor.style.border = "1px solid #0099ff";
-    this.editor.style.outline = "none";
-    this.editor.style.color = "#e0e0e0";
+    this.editor.className = "canvas-inline-editor";
+    this.editor.style.position = "fixed";
+    this.editor.style.left = `${canvasRect.left + this.position.x * scale + offsetX}px`;
+    this.editor.style.top = `${
+      canvasRect.top + (this.position.y + (this.size.height - fieldHeight) / 2) * scale + offsetY
+    }px`;
+    this.editor.style.width = `${this.size.width * scale}px`;
+    this.editor.style.height = `${fieldHeight * scale}px`;
+    this.editor.style.fontSize = `${13 * scale}px`;
+    this.editor.style.fontFamily = "var(--font-mono)";
+    this.editor.style.textAlign = "center";
     this.editor.style.resize = "none";
     this.editor.style.overflow = "hidden";
-    this.editor.style.padding = "2px";
+    this.editor.style.padding = "0";
     this.editor.style.margin = "0";
     this.editor.style.zIndex = "1000";
-    this.editor.style.background = "#333";
-
-    const canvasRect = canvas.getBoundingClientRect();
-    const canvasOffsetX = canvasRect.left;
-    const canvasOffsetY = canvasRect.top;
-
-    this.editor.style.left = `${canvasOffsetX + this.position.x}px`;
-    this.editor.style.top = `${canvasOffsetY + this.position.y - this.size.height / 2}px`;
 
     document.body.appendChild(this.editor);
 

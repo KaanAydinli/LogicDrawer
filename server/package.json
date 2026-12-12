@@ -11,6 +11,7 @@
     "build:all": "cd ../ && npm run build && cd server && npm run build && npm start"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.91.1",
     "bcrypt": "^5.1.1",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",

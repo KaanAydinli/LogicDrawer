@@ -12,7 +12,7 @@ LogicDrawer is a web-based interactive digital logic circuit designer and simula
 - **Backend**: Node.js/Express server with MongoDB for user management, circuit storage, and API services
 - **AI/ML Stack**:
   - Circuit detection via Python/YOLO v8 model with PyTorch
-  - AI assistant powered by Google Gemini 2.5 Flash (with Mistral API as alternative)
+  - AI assistant powered by Claude (Claude Haiku 5.5 by default; `CLAUDE_MODEL` overrides it)
   - Tool-based agent system for circuit manipulation and analysis
   - Detection statistics tracking for usage analytics
 
@@ -67,7 +67,8 @@ pip install -r requirements.txt
 Copy `server/.env.example` to `server/.env` and configure:
 
 - `MONGODB_URI`: MongoDB connection string (local or cloud)
-- `GOOGLE_API_KEY`: For Gemini 2.5 Flash AI features
+- `ANTHROPIC_API_KEY`: Claude API key for the AI features
+- `CLAUDE_MODEL`: Optional model override (default `claude-haiku-5-5`)
 - `JWT_SECRET`: Authentication secret (use strong random string)
 - `PORT`: Server port (default: 3000)
 - `LOGICDRAWER_DEV`: Set to `"true"` to enable console logging (dev mode)
@@ -121,9 +122,11 @@ LogicDrawer uses an **object-oriented component-based architecture** where all c
      - `AddComponentsTool`: Programmatically add components to circuit board
      - `ConnectComponentsTool`: Auto-connect components with intelligent port selection
      - `GetCircuitSummaryTool`: Get JSON summary of current circuit state
-     - `FinalAnswerTool`: Format final responses to users
-   - Uses **Google Gemini 2.5 Flash** model with streaming responses
-   - Message queue system for conversation history management
+   - The browser runs the agent loop (tools act on its canvas) and keeps the conversation in
+     Claude's native message format: each step posts `{messages}` to `/api/agent/chat` and appends
+     the returned assistant content unchanged (tool_use IDs and thinking blocks must survive)
+   - The system prompt and tool definitions live on the server (`server/ai/agentPrompt.ts`,
+     `server/ai/agentTools.ts`), never in the client
    - Rate limit checking for authenticated vs unauthenticated users
    - Image upload and management via `ImageUploader` class
 
@@ -147,12 +150,14 @@ LogicDrawer uses an **object-oriented component-based architecture** where all c
    - Runs as a subprocess spawned on-demand from Node.js server
 
 5. **Backend AI Routes** (`server/routes/aiRoutes.ts`)
-   - `/api/agent/chat`: Streaming chat endpoint with Gemini 2.5 Flash, supports tool calling
+   - `/api/agent/chat`: one agent step; body `{messages}` in Claude's format, returns `{content, stopReason}`
    - `/api/analyze/yolo`: YOLO-based circuit detection from base64 images
-   - `/api/generate/gemini-text`: Text generation endpoint with optional streaming
+   - `/api/generate/verilog`: writes Verilog for a description
+   - `/api/generate/vision`: describes an image, or extracts a truth table / K-map with structured outputs
    - `/api/rate-limit-status`: Check AI usage limits
    - **Rate limiting**: Configured via `aiRateLimit` middleware
-     - Unauthenticated users: Limited requests per IP
+     - Guests: 3 messages per day per IP (a chat message or an image detection); agent tool-loop
+       steps and tool vision calls don't count as messages but have a separate cap of 60 requests
      - Authenticated users: Unlimited access
    - **Detection statistics tracking**: Updates global stats in MongoDB (DetectionStats model)
    - Large payload support (25MB limit for image uploads)
@@ -261,12 +266,24 @@ Simulation happens in `CircuitBoard.simulate()`:
 - **Python environment**: Configurable via `PYTHON_EXECUTABLE` env var
 - **Test images**: Located in `public/detection/` directory
 
+### UI and Design System
+
+- Tokens (colors, type sizes, radii) live in `src/ui/tokens.css`, shared by the editor
+  (`src/styles.css`) and the public pages (`site.css`). Neutral grays built around the canvas
+  color `#1e1e1e`, one accent (signal-high green). Dark and light themes via `body.theme-*`.
+- Fonts: IBM Plex Sans / Plex Mono, self-hosted from `@fontsource`. Sizes are fixed px, never vw/rem.
+- Canvas text uses `src/ui/canvasText.ts` (`sansFont`, `monoFont`, `drawCenteredText`); the canvas
+  is scaled by `devicePixelRatio` in `CircuitBoard.resizeCanvas`.
+- Dialogs built in TS use `createDialog` (`src/ui/dialog.ts`); status messages use `notify`
+  (`src/ui/notify.ts`), not `alert`.
+
 ### Multi-page Application
 
-Vite builds two HTML entry points:
+Vite builds four HTML entry points:
 
 - `index.html`: Landing page
 - `logic/index.html`: Main circuit editor application
+- `compare/index.html`, `stats/index.html`: Public comparison and statistics pages (share `site.css`)
 
 Both defined in `vite.config.ts` rollup options.
 
@@ -298,15 +315,15 @@ Main simulation loop is in `CircuitBoard.simulate()`. Key methods:
    export class YourTool implements Tool {
      async execute(context: ToolContext): Promise<string> {
        // context.circuitBoard - access to circuit
-       // context contains tool parameters passed by Gemini
+       // context contains the tool arguments Claude sent
        // Return JSON string or text response
      }
    }
    ```
 
 2. Export tool from `src/ai/tools/index.ts`
-3. Register in `AIAgent.registerTools()` method in `src/ai/AIAgent.ts`
-4. Add Gemini function declaration in `AIAgent.getGeminiTools()`
+3. Register in `AIAgent.registerTools()` and add its entry to `TOOL_BINDINGS` in `src/ai/AIAgent.ts`
+4. Declare the tool for Claude in `server/ai/agentTools.ts` (JSON Schema `input_schema`)
 5. Backend endpoint may be needed in `server/routes/aiRoutes.ts` for external operations
 
 **Examples of tool patterns**:
@@ -328,8 +345,7 @@ Main simulation loop is in `CircuitBoard.simulate()`. Key methods:
 - **Backend**: Node.js, Express, TypeScript
 - **Database**: MongoDB with Mongoose ODM
 - **AI/ML**:
-  - Google Gemini 2.5 Flash API (primary AI model)
-  - Mistral API (alternative, optional)
+  - Anthropic Claude API via `@anthropic-ai/sdk` (Claude Haiku 5.5 by default, see `server/ai/claude.ts`)
   - YOLO v8 (Ultralytics) for circuit detection
   - PyTorch 2.4.1 (CPU-optimized for Railway deployment)
 - **Testing**: Vitest
@@ -382,7 +398,7 @@ PYTHONPATH=/app:/app/server               # Python module paths
 
 1. Set `LOGICDRAWER_DEV=false` to disable logging
 2. Configure `MONGODB_URI` for production database
-3. Add `GOOGLE_API_KEY` for Gemini AI
+3. Add `ANTHROPIC_API_KEY` for the AI features (optional `CLAUDE_MODEL`)
 4. Generate secure `JWT_SECRET` (use `openssl rand -hex 32`)
 5. Enable `robots.txt` and `sitemap.xml` routes (already configured)
 6. Review security middleware settings in `server/middlewares/security.ts`

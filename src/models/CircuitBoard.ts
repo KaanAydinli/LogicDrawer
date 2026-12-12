@@ -1,4 +1,5 @@
 import { Component, Point, Port, GRID_SIZE } from "./Component";
+import { notify } from "../ui/notify";
 import { Wire } from "./Wire";
 import { AndGate } from "./gates/AndGate";
 import { OrGate } from "./gates/OrGate";
@@ -35,6 +36,8 @@ import { KarnaughMap } from "./utils/KarnaughMap";
 import { ActionHistory } from "./utils/ActionHistory";
 import { SmartDisplay } from "./components/SmartDisplay";
 import { Logger } from "../utils/logger";
+import { createButton, createDialog } from "../ui/dialog";
+import { sansFont, monoFont } from "../ui/canvasText";
 
 export class CircuitBoard {
   components: Component[];
@@ -105,10 +108,23 @@ export class CircuitBoard {
     this.resizeCanvas();
     window.addEventListener("resize", this.resizeCanvas.bind(this));
   }
+  /** Device pixels per CSS pixel; the backing store is scaled by it so text stays sharp. */
+  private pixelRatio = 1;
+
+  /** Canvas size in CSS pixels, the unit of offsetX/offsetY and mouse positions. */
+  private get viewWidth(): number {
+    return this.canvas.width / this.pixelRatio;
+  }
+
+  private get viewHeight(): number {
+    return this.canvas.height / this.pixelRatio;
+  }
+
   private applyTransform() {
     const ctx = this.ctx;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    ctx.setTransform(this.pixelRatio, 0, 0, this.pixelRatio, 0, 0);
     ctx.translate(this.offsetX, this.offsetY);
     ctx.scale(this.scale, this.scale);
   }
@@ -163,7 +179,20 @@ export class CircuitBoard {
     }
   }
   private handleKeyDown(event: KeyboardEvent): void {
-    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) {
+    if (
+      event.target instanceof HTMLInputElement ||
+      event.target instanceof HTMLTextAreaElement ||
+      event.target instanceof HTMLSelectElement
+    ) {
+      return;
+    }
+    // Shortcuts belong to the canvas; ignore them while a dialog is open.
+    if (
+      document.querySelector(
+        ".modal.active, .settings-panel.active, " +
+          ".repository-modal[style*='flex'], #verilog-editor-container[style*='flex']"
+      )
+    ) {
       return;
     }
 
@@ -754,14 +783,14 @@ export class CircuitBoard {
       const ioCount = this.truthTableManager.identifyIOComponents();
 
       if (ioCount.inputs === 0) {
-        alert(
+        notify(
           "There needs to be at least one input component (toggle, button, constant) in the circuit to generate a truth table."
         );
         return;
       }
 
       if (ioCount.outputs === 0) {
-        alert(
+        notify(
           "There needs to be at least one output component (light-bulb, led, hex) in the circuit to generate a truth table."
         );
         return;
@@ -783,7 +812,7 @@ export class CircuitBoard {
       // Show table
       this.showTruthTableModal();
     } catch (error) {
-      alert(`Error generating truth table: ${error}`);
+      notify(`Error generating truth table: ${error}`);
     }
   }
 
@@ -792,7 +821,7 @@ export class CircuitBoard {
     table: HTMLTableElement,
     padding: number
   ): void {
-    ctx.font = "14px Arial";
+    ctx.font = sansFont(14);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
@@ -871,111 +900,27 @@ export class CircuitBoard {
   }
 
   private showTruthTableModal(): void {
-    if (document.querySelector(".truth-table-modal")) {
-      document.body.removeChild(document.querySelector(".truth-table-modal")!);
-    }
-    const modal = document.createElement("div");
-    modal.className = "truth-table-modal";
+    document.querySelector(".truth-table-modal")?.remove();
 
-    modal.style.position = "fixed";
-    modal.style.top = "0";
-    modal.style.left = "0";
-    modal.style.width = "100%";
-    modal.style.height = "100%";
-    modal.style.backgroundColor = "rgba(0, 0, 0, 0.7)";
-    modal.style.display = "flex";
-    modal.style.justifyContent = "center";
-    modal.style.alignItems = "center";
-    modal.style.zIndex = "1000";
-
-    const content = document.createElement("div");
-    content.className = "modal-content";
-    content.style.backgroundColor = "#151515";
-    content.style.border = "1px solid #444";
-    content.style.borderRadius = "5px";
-    content.style.padding = "20px";
-    content.style.maxWidth = "30%";
-    content.style.maxHeight = "90%";
-    content.style.overflow = "auto";
-
-    const header = document.createElement("div");
-    header.style.display = "flex";
-    header.style.justifyContent = "space-between";
-    header.style.alignItems = "center";
-    header.style.marginBottom = "20px";
-
-    const title = document.createElement("h2");
-    title.innerText = "Truth Table";
-    title.style.color = "#fff";
-    title.style.margin = "0";
-
-    const closeButton = document.createElement("button");
-    closeButton.innerText = "×";
-    closeButton.style.background = "none";
-    closeButton.style.border = "none";
-    closeButton.style.fontSize = "24px";
-    closeButton.style.color = "#fff";
-    closeButton.style.cursor = "pointer";
-    closeButton.onclick = () => document.body.removeChild(modal);
-
-    header.appendChild(title);
-    header.appendChild(closeButton);
+    const dialog = createDialog({
+      title: "Truth table",
+      className: "truth-table-modal",
+      size: "auto",
+    });
 
     const tableContainer = document.createElement("div");
-    tableContainer.style.marginBottom = "20px";
-    tableContainer.style.overflow = "auto";
-
+    tableContainer.className = "truth-table-wrap";
     const table = this.truthTableManager.createTruthTableElement();
-    table.style.borderCollapse = "collapse";
-    table.style.width = "100%";
-
-    const style = document.createElement("style");
-    style.textContent = `
-      .truth-table th, .truth-table td {
-        padding: 8px 12px;
-        border: 1px solid #444;
-        text-align: center;
-        color: #fff;
-      }
-      .truth-table th {
-        background-color: #222;
-      }
-      .truth-table tr:nth-child(odd) {
-        background-color: #333;
-      }
-      .truth-table tr:nth-child(even) {
-        background-color: #282828;
-      }
-    `;
-    document.head.appendChild(style);
-
     tableContainer.appendChild(table);
+    dialog.body.appendChild(tableContainer);
 
-    const exportContainer = document.createElement("div");
-    exportContainer.style.display = "flex";
-    exportContainer.style.gap = "10px";
-
-    const exportCSV = document.createElement("button");
-    exportCSV.innerText = "Export CSV";
-    exportCSV.style.padding = "8px 16px";
-    exportCSV.style.backgroundColor = "#4CAF50";
-    exportCSV.style.color = "white";
-    exportCSV.style.border = "none";
-    exportCSV.style.borderRadius = "4px";
-    exportCSV.style.cursor = "pointer";
+    const exportCSV = createButton("Export CSV");
     exportCSV.onclick = () => {
       const csv = this.truthTableManager.exportToCSV();
       this.downloadFile(csv, "truth-table.csv", "text/csv");
     };
 
-    const exportPNG = document.createElement("button");
-    exportPNG.innerText = "Export Image";
-    exportPNG.style.padding = "8px 16px";
-    exportPNG.style.backgroundColor = "#2196F3";
-    exportPNG.style.color = "white";
-    exportPNG.style.border = "none";
-    exportPNG.style.borderRadius = "4px";
-    exportPNG.style.cursor = "pointer";
+    const exportPNG = createButton("Export image", "primary");
     exportPNG.onclick = () => {
       const tempCanvas = document.createElement("canvas");
       const padding = 20;
@@ -984,7 +929,7 @@ export class CircuitBoard {
 
       const tempCtx = tempCanvas.getContext("2d")!;
 
-      tempCtx.fillStyle = "#151515";
+      tempCtx.fillStyle = "#1e1e1e";
       tempCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
 
       this.renderTableToCanvas(tempCtx, table as HTMLTableElement, padding);
@@ -993,29 +938,21 @@ export class CircuitBoard {
       this.downloadFile(dataUrl, "truth-table.png", "image/png", true);
     };
 
-    exportContainer.appendChild(exportCSV);
-    exportContainer.appendChild(exportPNG);
-
-    content.appendChild(header);
-    content.appendChild(tableContainer);
-    content.appendChild(exportContainer);
-    modal.appendChild(content);
-
-    document.body.appendChild(modal);
+    dialog.footer.append(exportCSV, exportPNG);
   }
   public showKarnaughMap(): void {
     try {
       const ioCount = this.truthTableManager.identifyIOComponents();
 
       if (ioCount.inputs === 0) {
-        alert(
+        notify(
           "There needs to be at least one input component (toggle, button, constant) in the circuit."
         );
         return;
       }
 
       if (ioCount.outputs === 0) {
-        alert(
+        notify(
           "There needs to be at least one output component (light-bulb, led, hex) in the circuit to create a K-Map."
         );
         return;
@@ -1029,164 +966,37 @@ export class CircuitBoard {
 
       this.showKarnaughMapModal(kmap);
     } catch (error) {
-      alert(`K-Map oluşturulurken hata: ${error}`);
+      notify(`Could not create the K-map: ${error}`, "error");
     }
   }
 
   private showKarnaughMapModal(kmap: KarnaughMap): void {
-    if (document.querySelector(".kmap-modal")) {
-      document.body.removeChild(document.querySelector(".kmap-modal")!);
-    }
+    document.querySelector(".kmap-modal")?.remove();
 
-    const modal = document.createElement("div");
-    modal.className = "kmap-modal";
-
-    // Modal styles
-    modal.style.position = "fixed";
-    modal.style.top = "0";
-    modal.style.left = "0";
-    modal.style.width = "100%";
-    modal.style.height = "100%";
-    modal.style.backgroundColor = "rgba(0, 0, 0, 0.8)";
-    modal.style.display = "flex";
-    modal.style.justifyContent = "center";
-    modal.style.alignItems = "center";
-    modal.style.zIndex = "1000";
-
-    const content = document.createElement("div");
-    content.className = "modal-content";
-    content.style.backgroundColor = "#1e1e1e";
-    content.style.border = "1px solid #555";
-    content.style.borderRadius = "8px";
-    content.style.padding = "25px";
-    content.style.maxWidth = "800px";
-    content.style.width = "90%";
-    content.style.maxHeight = "90%";
-    content.style.overflow = "auto";
-    content.style.boxShadow = "0 8px 24px rgba(0,0,0,0.5)";
-
-    const header = document.createElement("div");
-    header.style.display = "flex";
-    header.style.justifyContent = "space-between";
-    header.style.alignItems = "center";
-    header.style.marginBottom = "20px";
-    header.style.borderBottom = "1px solid #444";
-    header.style.paddingBottom = "15px";
-
-    const title = document.createElement("h2");
-    title.innerText = "Karnaugh Map";
-    title.style.color = "#fff";
-    title.style.margin = "0";
-    title.style.fontSize = "24px";
-    title.style.fontWeight = "600";
-
-    const closeButton = document.createElement("button");
-    closeButton.innerText = "×";
-    closeButton.style.background = "none";
-    closeButton.style.border = "none";
-    closeButton.style.fontSize = "28px";
-    closeButton.style.color = "#fff";
-    closeButton.style.cursor = "pointer";
-    closeButton.style.padding = "5px 12px";
-    closeButton.style.borderRadius = "4px";
-    closeButton.style.transition = "background-color 0.2s";
-    closeButton.onmouseover = () => {
-      closeButton.style.backgroundColor = "rgba(255,255,255,0.1)";
-    };
-    closeButton.onmouseout = () => {
-      closeButton.style.backgroundColor = "transparent";
-    };
-    closeButton.onclick = () => document.body.removeChild(modal);
-
-    header.appendChild(title);
-    header.appendChild(closeButton);
+    const dialog = createDialog({ title: "Karnaugh map", className: "kmap-modal", size: "auto" });
 
     const kmapContainer = document.createElement("div");
-    kmapContainer.style.marginBottom = "25px";
-    kmapContainer.style.backgroundColor = "#222";
-    kmapContainer.style.borderRadius = "8px";
-    kmapContainer.style.padding = "20px";
-    kmapContainer.style.boxShadow = "0 4px 12px rgba(0,0,0,0.2)";
+    kmapContainer.appendChild(kmap.renderKMap());
+    dialog.body.appendChild(kmapContainer);
 
-    const kmapElement = kmap.renderKMap();
-    kmapContainer.appendChild(kmapElement);
-
-    const buttonContainer = document.createElement("div");
-    buttonContainer.style.display = "flex";
-    buttonContainer.style.gap = "15px";
-    buttonContainer.style.marginTop = "25px";
-    buttonContainer.style.justifyContent = "center";
-
-    const createCircuitButton = document.createElement("button");
-    createCircuitButton.innerText = "Create Circuit From K-Map";
-    createCircuitButton.style.padding = "12px 20px";
-    createCircuitButton.style.backgroundColor = "#4CAF50";
-    createCircuitButton.style.color = "white";
-    createCircuitButton.style.border = "none";
-    createCircuitButton.style.borderRadius = "6px";
-    createCircuitButton.style.cursor = "pointer";
-    createCircuitButton.style.fontSize = "16px";
-    createCircuitButton.style.fontWeight = "bold";
-    createCircuitButton.style.transition = "background-color 0.2s, transform 0.1s";
-    createCircuitButton.onmouseover = () => {
-      createCircuitButton.style.backgroundColor = "#66bb6a";
-    };
-    createCircuitButton.onmouseout = () => {
-      createCircuitButton.style.backgroundColor = "#4CAF50";
-    };
-    createCircuitButton.onmousedown = () => {
-      createCircuitButton.style.transform = "scale(0.98)";
-    };
-    createCircuitButton.onmouseup = () => {
-      createCircuitButton.style.transform = "scale(1)";
-    };
-    createCircuitButton.onclick = () => {
-      const confirmCreate = confirm(
-        "This will clear your current circuit and create a new one based on this K-Map. Continue?"
-      );
-      if (confirmCreate) {
-        this.clearCircuit();
-        kmap.createCircuitFromExpression(this);
-        document.body.removeChild(modal);
-      }
-    };
-
-    const exportImageButton = document.createElement("button");
-    exportImageButton.innerText = "Export as Image";
-    exportImageButton.style.padding = "12px 20px";
-    exportImageButton.style.backgroundColor = "#2196F3";
-    exportImageButton.style.color = "white";
-    exportImageButton.style.border = "none";
-    exportImageButton.style.borderRadius = "6px";
-    exportImageButton.style.cursor = "pointer";
-    exportImageButton.style.fontSize = "16px";
-    exportImageButton.style.fontWeight = "bold";
-    exportImageButton.style.transition = "background-color 0.2s, transform 0.1s";
-    exportImageButton.onmouseover = () => {
-      exportImageButton.style.backgroundColor = "#42a5f5";
-    };
-    exportImageButton.onmouseout = () => {
-      exportImageButton.style.backgroundColor = "#2196F3";
-    };
-    exportImageButton.onmousedown = () => {
-      exportImageButton.style.transform = "scale(0.98)";
-    };
-    exportImageButton.onmouseup = () => {
-      exportImageButton.style.transform = "scale(1)";
-    };
+    const exportImageButton = createButton("Export image");
     exportImageButton.onclick = () => {
       this.exportKMapAsImage(kmapContainer);
     };
 
-    buttonContainer.appendChild(createCircuitButton);
-    buttonContainer.appendChild(exportImageButton);
+    const createCircuitButton = createButton("Build circuit from expression", "primary");
+    createCircuitButton.onclick = () => {
+      const confirmCreate = confirm(
+        "This replaces the current circuit with one built from the minimized expression. Continue?"
+      );
+      if (confirmCreate) {
+        this.clearCircuit();
+        kmap.createCircuitFromExpression(this);
+        dialog.close();
+      }
+    };
 
-    content.appendChild(header);
-    content.appendChild(kmapContainer);
-    content.appendChild(buttonContainer);
-    modal.appendChild(content);
-
-    document.body.appendChild(modal);
+    dialog.footer.append(exportImageButton, createCircuitButton);
   }
 
   private exportKMapAsImage(kmapContainer: HTMLElement): void {
@@ -1218,7 +1028,7 @@ export class CircuitBoard {
 
     let yOffset = padding;
     if (kmapTitle) {
-      tempCtx.font = "bold 18px Arial";
+      tempCtx.font = sansFont(18, 600);
       tempCtx.fillStyle = "#ffffff";
       tempCtx.textAlign = "center";
       tempCtx.fillText(kmapTitle.textContent || "K-Map", tempCanvas.width / 2, yOffset + 20);
@@ -1240,7 +1050,7 @@ export class CircuitBoard {
 
     if (kmapExpr && kmapExpr.textContent) {
       yOffset += height - padding;
-      tempCtx.font = "16px monospace";
+      tempCtx.font = monoFont(16);
       tempCtx.fillStyle = "#4caf50";
       tempCtx.textAlign = "center";
       tempCtx.fillText(
@@ -1277,7 +1087,7 @@ export class CircuitBoard {
       ctx.fillRect(startX, yPadding, tableWidth, cellSize);
 
       ctx.fillStyle = "#fff";
-      ctx.font = "bold 14px Arial";
+      ctx.font = sansFont(14, 600);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
@@ -1783,9 +1593,16 @@ export class CircuitBoard {
   }
   public resizeCanvas(): void {
     const container = this.canvas.parentElement;
+    this.pixelRatio = Math.max(1, window.devicePixelRatio || 1);
     if (container) {
-      this.canvas.width = container.clientWidth;
-      this.canvas.height = container.clientHeight;
+      this.canvas.width = Math.round(container.clientWidth * this.pixelRatio);
+      this.canvas.height = Math.round(container.clientHeight * this.pixelRatio);
+    }
+
+    const minimapBox = this.minimap?.parentElement;
+    if (minimapBox && minimapBox.clientWidth > 0) {
+      this.minimap.width = Math.round(minimapBox.clientWidth * this.pixelRatio);
+      this.minimap.height = Math.round(minimapBox.clientHeight * this.pixelRatio);
     }
 
     this.draw();
@@ -1795,8 +1612,9 @@ export class CircuitBoard {
     if (!this.isDraggingMinimap) return;
 
     const rect = this.minimap.getBoundingClientRect();
-    const minimapX = event.clientX - rect.left;
-    const minimapY = event.clientY - rect.top;
+    // Mouse position in the minimap's backing pixels (its CSS size can differ from them).
+    const minimapX = ((event.clientX - rect.left) * this.minimap.width) / rect.width;
+    const minimapY = ((event.clientY - rect.top) * this.minimap.height) / rect.height;
 
     const { bounds } = this.calculateCircuitBounds();
     const minimapScale = this.getMinimapScale();
@@ -1823,8 +1641,8 @@ export class CircuitBoard {
   }
 
   private centerViewOn(worldX: number, worldY: number): void {
-    const centerX = this.canvas.width / 2;
-    const centerY = this.canvas.height / 2;
+    const centerX = this.viewWidth / 2;
+    const centerY = this.viewHeight / 2;
 
     this.offsetX = centerX - worldX * this.scale;
     this.offsetY = centerY - worldY * this.scale;
@@ -1876,8 +1694,8 @@ export class CircuitBoard {
     if (left === Infinity) {
       left = 0;
       top = 0;
-      right = this.canvas.width;
-      bottom = this.canvas.height;
+      right = this.viewWidth;
+      bottom = this.viewHeight;
     }
 
     const width = right - left;
@@ -1941,14 +1759,14 @@ export class CircuitBoard {
   private drawViewport(): void {
     const viewLeft = -this.offsetX / this.scale;
     const viewTop = -this.offsetY / this.scale;
-    const viewWidth = this.canvas.width / this.scale;
-    const viewHeight = this.canvas.height / this.scale;
+    const viewWidth = this.viewWidth / this.scale;
+    const viewHeight = this.viewHeight / this.scale;
 
-    this.minimapCtx.strokeStyle = "#ff5533";
+    this.minimapCtx.strokeStyle = "rgba(255, 255, 255, 0.55)";
     this.minimapCtx.lineWidth = 2 / this.getMinimapScale();
     this.minimapCtx.strokeRect(viewLeft, viewTop, viewWidth, viewHeight);
 
-    this.minimapCtx.fillStyle = "rgba(255, 255, 255, 0.1)";
+    this.minimapCtx.fillStyle = "rgba(255, 255, 255, 0.05)";
     this.minimapCtx.fillRect(viewLeft, viewTop, viewWidth, viewHeight);
   }
   public removeWiresByPort(port: Port): void {
@@ -2007,8 +1825,8 @@ export class CircuitBoard {
   }
 
   private drawGrid(): void {
-    const width = this.canvas.width;
-    const height = this.canvas.height;
+    const width = this.viewWidth;
+    const height = this.viewHeight;
 
     const visibleLeft = -this.offsetX / this.scale;
     const visibleTop = -this.offsetY / this.scale;
@@ -2057,7 +1875,7 @@ export class CircuitBoard {
   }
   public takeScreenshot(): void {
     if (this.components.length === 0) {
-      alert("No components to screenshot");
+      notify("No components to screenshot");
       return;
     }
 
@@ -2138,7 +1956,7 @@ export class CircuitBoard {
       ctx.fillStyle = "#151515";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = "#666";
-      ctx.font = "14px Arial";
+      ctx.font = sansFont(14);
       ctx.textAlign = "center";
       ctx.fillText("Empty Circuit", canvas.width / 2, canvas.height / 2);
       return canvas.toDataURL("image/png");
@@ -2396,11 +2214,11 @@ export class CircuitBoard {
     this.draw();
   }
   public getCanvasWidth(): number {
-    return this.canvas.width;
+    return this.viewWidth;
   }
 
   public getCanvasHeight(): number {
-    return this.canvas.height;
+    return this.viewHeight;
   }
   public getComponentById(id: string): any {
     return this.components.find(component => component.id === id) || null;
@@ -3127,7 +2945,7 @@ export class CircuitBoard {
   public loadFromFile(file: File): Promise<boolean> {
     return new Promise(resolve => {
       if (!file.name.endsWith(".json")) {
-        alert("Geçersiz dosya uzantısı. Lütfen .json uzantılı bir dosya seçin.");
+        notify("Unsupported file type. Choose a .json circuit file.", "error");
         resolve(false);
         return;
       }
@@ -3149,9 +2967,9 @@ export class CircuitBoard {
     try {
       const jsonData = this.exportCircuit();
       localStorage.setItem(key, jsonData);
-      Logger.log("Devre local storage'a kaydedildi");
+      Logger.log("Circuit saved to local storage");
     } catch (error) {
-      Logger.error("Local storage'a kaydetme hatası:", error);
+      Logger.error("Failed to save to local storage:", error);
     }
   }
 
@@ -3160,12 +2978,12 @@ export class CircuitBoard {
       const jsonData = localStorage.getItem(key);
       if (jsonData) {
         const result = this.importCircuit(jsonData);
-        Logger.log("Devre local storage'dan yüklendi");
+        Logger.log("Circuit loaded from local storage");
         return result;
       }
       return false;
     } catch (error) {
-      Logger.error("Local storage'dan yükleme hatası:", error);
+      Logger.error("Failed to load from local storage:", error);
       return false;
     }
   }

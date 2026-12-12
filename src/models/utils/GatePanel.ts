@@ -3,6 +3,17 @@ import { Component } from "../Component";
 import { LogicGate } from "../LogicGate";
 import { Wire } from "../Wire";
 
+const CLOSE_ICON =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>';
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
 export class GatePanel {
   private panelElement: HTMLElement;
   private selectedComponent: Component | null = null;
@@ -15,54 +26,11 @@ export class GatePanel {
     this.onPropertiesChanged = onPropertiesChanged;
     this.circuitBoard = circuit;
 
-    this.panelElement.style.position = "fixed";
-    this.panelElement.style.right = "20px";
-    this.panelElement.style.top = "80px";
-    this.panelElement.style.width = "250px";
-    this.panelElement.style.zIndex = "1000";
     this.panelElement.style.display = "none";
-    this.panelElement.style.boxShadow = "0 4px 15px rgba(0, 0, 0, 0.3)";
-    this.panelElement.style.borderRadius = "8px";
 
     this.panelElement.addEventListener("mousedown", e => {
       e.stopPropagation();
     });
-
-    this.addStyles();
-
-    this.addTouchStyles();
-  }
-
-  private addTouchStyles(): void {
-    const touchStyle = document.createElement("style");
-    touchStyle.textContent = `
-        .control-btn, .delete-btn, .rotate-btn {
-          min-height: 44px;
-          min-width: 44px;
-          padding: 10px;
-        }
-        
-        .property-control {
-          max-width: 150px;
-        }
-        
-        .delete-btn {
-          margin-top: 20px;
-          background: #d32f2f;
-          width: 100%;
-          font-weight: bold;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 8px;
-        }
-        
-        .delete-btn:hover {
-          background: #b71c1c;
-        }
-      
-    `;
-    document.head.appendChild(touchStyle);
   }
 
   // Update to accept a wire
@@ -89,143 +57,6 @@ export class GatePanel {
     this.panelElement.style.display = "none";
   }
 
-  private addStyles(): void {
-    const style = document.createElement("style");
-    style.textContent = `
-      .component-properties-container {
-        padding: 15px;
-        background-color: #2a2a2a;
-        color: #f0f0f0;
-        border-radius: 6px;
-        font-family: Arial, sans-serif;
-      }
-      
-      .component-properties-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 15px;
-        padding-bottom: 10px;
-        border-bottom: 1px solid #444;
-      }
-      
-      .component-properties-header h3 {
-        margin: 0;
-        color: var(--text-color);
-        font-size: 16px;
-      }
-      
-      .property-group {
-        margin-bottom: 15px;
-      }
-      
-      .property-group label {
-        display: block;
-        margin-bottom: 6px;
-        font-weight: bold;
-        font-size: 14px;
-        color: #aaa;
-      }
-      
-      .property-value {
-        font-family: monospace;
-        padding: 6px 10px;
-        background: #333;
-        border-radius: 4px;
-        color: #fff;
-        font-size: 14px;
-      }
-      
-      .property-control {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        max-width: 120px;
-        background: #333;
-        border-radius: 4px;
-        padding: 3px;
-      }
-      
-      .control-btn {
-        width: 30px;
-        height: 30px;
-        background: #444;
-        border: none;
-        border-radius: 4px;
-        color: #fff;
-        font-size: 16px;
-        cursor: pointer;
-        transition: background 0.2s;
-      }
-      
-      .control-btn:hover:not([disabled]) {
-        background: #555;
-      }
-      
-      .control-btn:active:not([disabled]) {
-        background: #666;
-      }
-      
-      .control-btn:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-      }
-      
-      .value-field {
-        min-width: 30px;
-        text-align: center;
-        font-weight: bold;
-        color: #fff;
-        font-size: 16px;
-      }
-      
-      .close-btn {
-        background: none;
-        border: none;
-        color: #999;
-        font-size: 20px;
-        cursor: pointer;
-        padding: 0;
-      }
-      
-      .close-btn:hover {
-        color: #fff;
-      }
-      
-      .custom-properties {
-        margin-top: 20px;
-        padding-top: 20px;
-        border-top: 1px solid #444;
-      }
-        .rotate-btn {
-        width: 100%;
-        height: 36px;
-        background: #444;
-        border: none;
-        border-radius: 4px;
-        color: #fff;
-        font-size: 14px;
-        cursor: pointer;
-        transition: background 0.2s;
-        margin-top: 5px;
-        }
-
-        .rotate-btn:hover {
-        background: #555;
-        }
-
-        .rotate-btn:active {
-        background: #666;
-        }
-
-        
-
-
-    `;
-
-    document.head.appendChild(style);
-  }
-
   private render(): void {
     if (!this.selectedComponent && !this.selectedWire) return;
 
@@ -243,91 +74,74 @@ export class GatePanel {
     const isLogicGate = this.selectedComponent instanceof LogicGate;
     const isLed = this.selectedComponent.type === "led";
 
+    const component = this.selectedComponent;
     let htmlContent = `
       <div class="component-properties-container">
         <div class="component-properties-header">
-          <h3>${componentTypeName} Properties</h3>
-          <button id="close-panel" class="close-btn">×</button>
+          <h3>${componentTypeName}</h3>
+          <button id="close-panel" class="icon-button close-btn" aria-label="Close">${CLOSE_ICON}</button>
         </div>
-        
-        <div class="property-group">
-          <label>Component Type:</label>
-          <div class="property-value">${componentTypeName}</div>
-        </div>
-        
-        `;
+        <div class="properties-body">`;
 
     if (
-      this.selectedComponent.type === "toggle" ||
-      this.selectedComponent.type === "button" ||
-      this.selectedComponent.type === "light-bulb"
+      component.type !== "toggle" &&
+      component.type !== "button" &&
+      component.type !== "light-bulb"
     ) {
-    } else {
       htmlContent += `
-        <div class="property-group">
-          <label>Bit Width:</label>
-          <div class="property-control">
-            <button id="decrease-bit-width" class="control-btn" ${this.selectedComponent.defaultBitWidth <= 1 ? "disabled" : ""}>−</button>
-            <span id="bit-width-value" class="value-field">${this.selectedComponent.defaultBitWidth}</span>
-            <button id="increase-bit-width" class="control-btn" ${this.selectedComponent.defaultBitWidth >= 64 ? "disabled" : ""}>+</button>
-          </div>
-        </div>`;
+          <div class="property-group">
+            <span class="property-label">Bit width</span>
+            <div class="property-control">
+              <button id="decrease-bit-width" class="control-btn" aria-label="Decrease bit width" ${component.defaultBitWidth <= 1 ? "disabled" : ""}>−</button>
+              <span id="bit-width-value" class="value-field">${component.defaultBitWidth}</span>
+              <button id="increase-bit-width" class="control-btn" aria-label="Increase bit width" ${component.defaultBitWidth >= 64 ? "disabled" : ""}>+</button>
+            </div>
+          </div>`;
     }
 
     if (isLogicGate) {
-      const minInputs = this.selectedComponent.getMinInputCount();
-      const maxInputs = this.selectedComponent.getMaxInputCount();
+      const minInputs = component.getMinInputCount();
+      const maxInputs = component.getMaxInputCount();
 
       htmlContent += `
-        <div class="property-group">
-          <label>Input Count:</label>
-          <div class="property-control">
-            <button id="decrease-input-count" class="control-btn" ${this.selectedComponent.inputs.length <= minInputs ? "disabled" : ""}>−</button>
-            <span id="input-count-value" class="value-field">${this.selectedComponent.inputs.length}</span>
-            <button id="increase-input-count" class="control-btn" ${this.selectedComponent.inputs.length >= maxInputs ? "disabled" : ""}>+</button>
-          </div>
-          
-        </div>   
-         <div class="property-group">
-         <label>Orientation:</label>
-        <button id="rotate-gate" class="rotate-btn">Rotate 90°</button>
-        </div>`;
+          <div class="property-group">
+            <span class="property-label">Inputs</span>
+            <div class="property-control">
+              <button id="decrease-input-count" class="control-btn" aria-label="Remove an input" ${component.inputs.length <= minInputs ? "disabled" : ""}>−</button>
+              <span id="input-count-value" class="value-field">${component.inputs.length}</span>
+              <button id="increase-input-count" class="control-btn" aria-label="Add an input" ${component.inputs.length >= maxInputs ? "disabled" : ""}>+</button>
+            </div>
+          </div>`;
     }
 
     if (isLed) {
       htmlContent += `
-        <div class="custom-properties">
           <div class="property-group">
-            <label>RGB Color Channels:</label>
-            <div class="property-value">Each channel: ${this.selectedComponent.defaultBitWidth}-bit</div>
-            <div class="property-value">Max colors: ${Math.pow(2, this.selectedComponent.defaultBitWidth * 3).toLocaleString()}</div>
+            <span class="property-label">Per channel</span>
+            <span class="property-value">${component.defaultBitWidth}-bit</span>
           </div>
-        </div>`;
-    }
-
-    const customProps = this.selectedComponent.getCustomProperties();
-    if (customProps.length > 0) {
-      htmlContent += `<div class="custom-properties">`;
-
-      for (const prop of customProps) {
-        htmlContent += `
           <div class="property-group">
-            <label>${prop.name}:</label>
-            <div class="property-value">${prop.value}</div>
+            <span class="property-label">Colors</span>
+            <span class="property-value">${Math.pow(2, component.defaultBitWidth * 3).toLocaleString()}</span>
           </div>`;
-      }
-
-      htmlContent += `</div>`;
     }
 
-    // Add the delete button at the end
+    const customProps = component.getCustomProperties();
+    for (const prop of customProps) {
+      htmlContent += `
+          <div class="property-group">
+            <span class="property-label">${escapeHtml(String(prop.name))}</span>
+            <span class="property-value">${escapeHtml(String(prop.value))}</span>
+          </div>`;
+    }
+
     htmlContent += `
-      <div class="property-group">
-        <button id="delete-component" class="delete-btn">
-          <i class="fa fa-trash"></i> Delete Component
-        </button>
-      </div>
-    </div>`;
+        </div>
+        <div class="properties-actions">
+          ${isLogicGate ? `<button id="rotate-gate" class="btn">Rotate</button>` : ""}
+          <button id="delete-component" class="btn btn-danger">Delete</button>
+        </div>
+      </div>`;
 
     this.panelElement.innerHTML = htmlContent;
 
@@ -406,51 +220,41 @@ export class GatePanel {
     let htmlContent = `
       <div class="component-properties-container">
         <div class="component-properties-header">
-          <h3>Wire Properties</h3>
-          <button id="close-panel" class="close-btn">×</button>
+          <h3>Wire</h3>
+          <button id="close-panel" class="icon-button close-btn" aria-label="Close">${CLOSE_ICON}</button>
         </div>
-        
-        <div class="property-group">
-          <label>Type:</label>
-          <div class="property-value">Connection Wire</div>
-        </div>`;
+        <div class="properties-body">`;
 
-    // Add connection information
     if (this.selectedWire.from) {
-      const fromComponent = this.selectedWire.from.component;
       htmlContent += `
-        <div class="property-group">
-          <label>From:</label>
-          <div class="property-value">${this.getComponentDisplayName(fromComponent.type)}</div>
-        </div>`;
+          <div class="property-group">
+            <span class="property-label">From</span>
+            <span class="property-value">${this.getComponentDisplayName(this.selectedWire.from.component.type)}</span>
+          </div>`;
     }
 
     if (this.selectedWire.to) {
-      const toComponent = this.selectedWire.to.component;
       htmlContent += `
-        <div class="property-group">
-          <label>To:</label>
-          <div class="property-value">${this.getComponentDisplayName(toComponent.type)}</div>
-        </div>`;
+          <div class="property-group">
+            <span class="property-label">To</span>
+            <span class="property-value">${this.getComponentDisplayName(this.selectedWire.to.component.type)}</span>
+          </div>`;
     }
 
-    // Add bit width if relevant
     if (this.selectedWire.from?.bitWidth) {
       htmlContent += `
-        <div class="property-group">
-          <label>Bit Width:</label>
-          <div class="property-value">${this.selectedWire.from.bitWidth}-bit</div>
-        </div>`;
+          <div class="property-group">
+            <span class="property-label">Bit width</span>
+            <span class="property-value">${this.selectedWire.from.bitWidth}</span>
+          </div>`;
     }
 
-    // Add delete button
     htmlContent += `
-      <div class="property-group">
-        <button id="delete-wire" class="delete-btn">
-          <i class="fa fa-trash"></i> Delete Wire
-        </button>
-      </div>
-    </div>`;
+        </div>
+        <div class="properties-actions">
+          <button id="delete-wire" class="btn btn-danger">Delete wire</button>
+        </div>
+      </div>`;
 
     this.panelElement.innerHTML = htmlContent;
 
@@ -487,14 +291,14 @@ export class GatePanel {
       case "xnor":
         return "XNOR Gate";
       case "buffer":
-        return "Buffer Gate";
+        return "Buffer";
 
       case "mux2":
-        return "MUX (2:1)";
+        return "2:1 Multiplexer";
       case "mux4":
-        return "MUX (4:1)";
+        return "4:1 Multiplexer";
       case "mux8":
-        return "MUX (8:1)";
+        return "8:1 Multiplexer";
 
       case "decoder":
         return "Decoder";
@@ -519,6 +323,31 @@ export class GatePanel {
         return "Clock";
       case "custom":
         return "Custom Component";
+
+      case "halfsubtractor":
+        return "Half Subtractor";
+      case "fullsubtractor":
+        return "Full Subtractor";
+      case "dlatch":
+        return "D Latch";
+      case "dflipflop":
+        return "D Flip-Flop";
+      case "constant0":
+        return "Constant 0";
+      case "constant1":
+        return "Constant 1";
+      case "light-bulb":
+        return "Light Bulb";
+      case "hex":
+        return "Hex Digit";
+      case "smartdisplay":
+        return "Smart Display";
+      case "multibit":
+        return "Multi-bit Input";
+      case "text":
+        return "Text";
+      case "state":
+        return "State";
 
       default:
         return type.charAt(0).toUpperCase() + type.slice(1);

@@ -11,7 +11,18 @@ import { sanitizeObject } from "./security";
  * @param {Response} res - The Express response object.
  * @param {NextFunction} next - The next middleware function.
  */
+/**
+ * AI routes carry code and model output (Verilog "<=", tool inputs, thinking signatures) that must
+ * reach Claude unchanged; HTML-escaping them corrupts the conversation. Nothing on these routes is
+ * rendered as HTML or used in a database query.
+ */
+const RAW_BODY_PREFIXES = ["/api/agent/", "/api/generate/", "/api/analyze/"];
+
 export const validateInput = (req: Request, res: Response, next: NextFunction) => {
+  if (RAW_BODY_PREFIXES.some(prefix => req.path.startsWith(prefix))) {
+    return next();
+  }
+
   try {
     // Sanitize request body, query, and params
     if (req.body) {

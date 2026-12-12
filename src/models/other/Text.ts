@@ -1,4 +1,5 @@
 import { Component, Point } from "../Component";
+import { FONT_SANS, viewTransform } from "../../ui/canvasText";
 
 export class Text extends Component {
   private text: string;
@@ -17,7 +18,7 @@ export class Text extends Component {
     position: Point,
     text = "Label",
     fontSize = 16,
-    fontFamily = "Arial",
+    fontFamily = FONT_SANS,
     color = "#e0e0e0"
   ) {
     super("text", position);
@@ -89,13 +90,7 @@ export class Text extends Component {
   }
 
   private showEditor(canvas: HTMLCanvasElement): void {
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const transform = ctx.getTransform();
-    const scale = transform.a;
-    const offsetX = transform.e;
-    const offsetY = transform.f;
+    const { scale, offsetX, offsetY } = viewTransform(canvas);
 
     const canvasRect = canvas.getBoundingClientRect();
 
@@ -113,15 +108,12 @@ export class Text extends Component {
     this.editor.style.height = `${(this.size.height + 10) * scale}px`;
     this.editor.style.fontSize = `${this.fontSize * scale}px`;
 
-    this.editor.style.border = "1px solid #0099ff";
-    this.editor.style.outline = "none";
-    this.editor.style.color = "#e0e0e0";
+    this.editor.className = "canvas-inline-editor";
     this.editor.style.resize = "none";
     this.editor.style.overflow = "hidden";
     this.editor.style.padding = "2px";
     this.editor.style.margin = "0";
     this.editor.style.zIndex = "1000";
-    this.editor.style.background = "#333";
     this.editor.style.fontFamily = this.fontFamily;
     this.editor.style.textAlign = "left";
     this.editor.style.transform = "translateX(-50%)";

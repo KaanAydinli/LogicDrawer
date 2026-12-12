@@ -1,4 +1,5 @@
 import { Point } from "../Component";
+import { sansFont } from "../../ui/canvasText";
 import { LogicGate } from "../LogicGate";
 
 export class State extends LogicGate {
@@ -32,7 +33,7 @@ export class State extends LogicGate {
     ctx.fillStyle = "#cdcfd0";
 
     ctx.fillStyle = "#ffffff";
-    ctx.font = "normal 16px Arial";
+    ctx.font = sansFont(16);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(
@@ -67,7 +68,7 @@ export class State extends LogicGate {
 
       ctx.arc(circleX, circleY, 5, 0, Math.PI * 2);
       ctx.fillStyle = "#ffffff";
-      ctx.font = "normal 12px Arial";
+      ctx.font = sansFont(12);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(">", port.position.x + 30, port.position.y);
@@ -127,7 +128,7 @@ export class State extends LogicGate {
       ctx.arc(circleX, circleY, 5, 0, Math.PI * 2);
       ctx.fillStyle = outputPort.value ? "#0B6E4F" : "#353535";
       ctx.fillStyle = "#ffffff";
-      ctx.font = "normal 12px Arial";
+      ctx.font = sansFont(12);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(count + "", outputPort.position.x + -30, outputPort.position.y);

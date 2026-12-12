@@ -11,6 +11,7 @@ export interface ToolContext {
   image?: string | null;
   circuitBoard: CircuitBoard;
   queue: Queue;
-  promptAI: string;
   imageUploader: ImageUploader;
+  /** Tool-specific arguments from the model's tool call (components, connections, ...). */
+  [argument: string]: unknown;
 }

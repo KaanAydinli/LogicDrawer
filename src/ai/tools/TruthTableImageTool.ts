@@ -15,40 +15,20 @@ export class TruthTableImageTool implements Tool {
 
       Logger.log("Processing Truth Table from image...");
 
-      // Use Gemini Vision API to extract the truth table
-      const response = await fetch(`${apiBaseUrl}/api/generate/gemini-vision`, {
+      const response = await fetch(`${apiBaseUrl}/api/generate/vision`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({
-          prompt:
-            "Extract the truth table from this image. Return only a JSON object with format: {headers: [column names], rows: [[values in row 1], [values in row 2], ...]}. Only include the actual table data, no explanations.",
-          imageData: context.image,
-        }),
+        body: JSON.stringify({ task: "truth-table", imageData: context.image }),
       });
 
       if (!response.ok) {
         throw new Error(`Server error: ${response.status}`);
       }
 
+      // The server returns schema-validated JSON (structured outputs).
       const data = await response.json();
-      let extractedTableData;
-
-      try {
-        // Try to parse the JSON response
-        const jsonMatch =
-          data.text.match(/```json\s*([\s\S]*?)\s*```/) || data.text.match(/\{[\s\S]*\}/);
-
-        if (jsonMatch) {
-          extractedTableData = JSON.parse(jsonMatch[0].replace(/```json|```/g, "").trim());
-        } else {
-          // Fallback to manual parsing if JSON extraction fails
-          extractedTableData = this.parseTableText(data.text);
-        }
-      } catch (e) {
-        Logger.error("Failed to parse JSON response:", e);
-        extractedTableData = this.parseTableText(data.text);
-      }
+      const extractedTableData = data.result;
 
       if (!extractedTableData || !extractedTableData.headers || !extractedTableData.rows) {
         return "I couldn't properly extract a truth table from the image. Please make sure the image shows a clear truth table.";
@@ -77,38 +57,6 @@ export class TruthTableImageTool implements Tool {
   }
 
   // Parse text table when JSON parsing fails
-  private parseTableText(text: string): { headers: string[]; rows: string[][] } {
-    const lines = text.split("\n").filter(line => line.trim().length > 0);
-
-    if (lines.length < 2) {
-      throw new Error("Not enough data to form a table");
-    }
-
-    // Try to detect if the table is space-separated or comma-separated
-    const delimiter = lines[0].includes(",") ? "," : /\s{2,}|\t/;
-
-    // Extract headers from the first line
-    const headers = lines[0]
-      .split(delimiter)
-      .map(h => h.trim())
-      .filter(h => h);
-
-    // Extract rows
-    const rows: string[][] = [];
-    for (let i = 1; i < lines.length; i++) {
-      const row = lines[i]
-        .split(delimiter)
-        .map(cell => cell.trim())
-        .filter(cell => cell);
-      if (row.length > 0) {
-        rows.push(row);
-      }
-    }
-
-    return { headers, rows };
-  }
-
-  // Convert parsed data to the format expected by our TruthTableManager
   private convertToTruthTableFormat(data: { headers: string[]; rows: string[][] }): {
     truthTable: { inputs: boolean[]; outputs: boolean[] }[];
     inputLabels: string[];

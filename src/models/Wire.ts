@@ -1,4 +1,5 @@
 import { Component, GRID_SIZE, Point, Port, snapPositionToGrid } from "./Component";
+import { sansFont } from "../ui/canvasText";
 import { BitArray } from "./MultibitTypes";
 import { Logger } from "../utils/logger";
 
@@ -336,7 +337,7 @@ export class Wire {
       }
 
       ctx.fillStyle = "#ffffff";
-      ctx.font = "10px Arial";
+      ctx.font = sansFont(10);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(`${this.bitWidth}b`, midX, midY - 8);

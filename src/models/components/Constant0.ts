@@ -1,4 +1,5 @@
 import { Component, Point } from "../Component";
+import { drawCenteredText, monoFont } from "../../ui/canvasText";
 
 export class Constant0 extends Component {
   state: boolean;
@@ -51,10 +52,8 @@ export class Constant0 extends Component {
     ctx.stroke();
 
     ctx.fillStyle = "#ffffff";
-    ctx.font = "64px Minecraftia";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("0", x + width / 2 + 2, y + height / 2);
+    ctx.font = monoFont(36, 500);
+    drawCenteredText(ctx, "0", x + width / 2, y + height / 2);
 
     const outputPort = this.outputs[0];
     ctx.beginPath();

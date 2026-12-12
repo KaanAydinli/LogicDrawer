@@ -290,7 +290,7 @@ export abstract class Component {
         this.inputs[i].value = state.inputs[i].value ?? false;
         this.inputs[i].id = state.inputs[i].id || this.inputs[i].id;
 
-        // BitWidth'i geri yükle
+        // Restore the bit width
         if (state.inputs[i].bitWidth !== undefined) {
           this.inputs[i].bitWidth = state.inputs[i].bitWidth;
         }
@@ -306,7 +306,7 @@ export abstract class Component {
         this.outputs[i].value = state.outputs[i].value ?? false;
         this.outputs[i].id = state.outputs[i].id || this.outputs[i].id;
 
-        // BitWidth'i geri yükle
+        // Restore the bit width
         if (state.outputs[i].bitWidth !== undefined) {
           this.outputs[i].bitWidth = state.outputs[i].bitWidth;
         }
