@@ -1,4 +1,5 @@
 import { Component, Point, Port, snapPositionToGrid } from "./Component";
+import { drawCenteredText, sansFont } from "../ui/canvasText";
 
 export abstract class LogicGate extends Component {
   rotation = 0;
@@ -380,6 +381,51 @@ export abstract class LogicGate extends Component {
     this.drawPorts(ctx);
   }
   protected abstract drawGate(ctx: CanvasRenderingContext2D): void;
+
+  /**
+   * Block labels (adders, subtractors): each port's name just inside the edge its port is on, level
+   * with the port, plus a short title in the middle. Text stays upright when the block is rotated.
+   * Call from drawGate; it undoes the gate rotation itself and works from the real port positions.
+   */
+  protected drawBlockLabels(
+    ctx: CanvasRenderingContext2D,
+    title: string,
+    inputLabels: string[],
+    outputLabels: string[]
+  ): void {
+    const left = this.position.x;
+    const top = this.position.y;
+    const right = left + this.size.width;
+    const bottom = top + this.size.height;
+    const centerX = left + this.size.width / 2;
+    const centerY = top + this.size.height / 2;
+    const inset = 5;
+
+    ctx.save();
+    ctx.translate(centerX, centerY);
+    ctx.rotate((-this.rotation * Math.PI) / 180);
+    ctx.translate(-centerX, -centerY);
+
+    const label = (text: string, port: { position: Point } | undefined) => {
+      if (!port) return;
+      const { x, y } = port.position;
+      if (x < left) drawCenteredText(ctx, text, left + inset, y, undefined, "left");
+      else if (x > right) drawCenteredText(ctx, text, right - inset, y, undefined, "right");
+      else if (y < top) drawCenteredText(ctx, text, x, top + inset + 4);
+      else drawCenteredText(ctx, text, x, bottom - inset - 4);
+    };
+
+    ctx.fillStyle = "#e6e6e6";
+    ctx.font = sansFont(10, 500);
+    inputLabels.forEach((text, i) => label(text, this.inputs[i]));
+    outputLabels.forEach((text, i) => label(text, this.outputs[i]));
+
+    ctx.fillStyle = "#9a9a9a";
+    ctx.font = sansFont(10, 600);
+    drawCenteredText(ctx, title, centerX, centerY);
+
+    ctx.restore();
+  }
 
   protected drawPorts(ctx: CanvasRenderingContext2D): void {
     this.inputs.forEach(port => {

@@ -1,5 +1,4 @@
 import { Point } from "../Component";
-import { sansFont } from "../../ui/canvasText";
 import { LogicGate } from "../LogicGate";
 import { BitArray, bitsToNumber, numberToBits } from "../MultibitTypes";
 
@@ -63,26 +62,11 @@ export class HalfAdder extends LogicGate {
     ctx.lineWidth = 2;
     ctx.fillStyle = this.selected ? "rgba(80, 200, 120, 0.1)" : "rgba(53, 53, 53, 0.8)";
 
-    const x = this.position.x;
-    const y = this.position.y;
-    const width = this.size.width;
-    const height = this.size.height;
-
     ctx.beginPath();
     ctx.roundRect(this.position.x, this.position.y, this.size.width, this.size.height, 5);
     ctx.stroke();
     ctx.fill();
 
-    ctx.fillStyle = "#cdcfd0";
-    ctx.font = sansFont(12);
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("Half", x + width / 2, y + height / 2);
-    ctx.fillText("Adder", x + width / 2, y + (height * 2) / 3);
-
-    ctx.font = sansFont(10);
-    ctx.textAlign = "right";
-    ctx.fillText("S", x + width - 4, y + 16);
-    ctx.fillText("C", x + width - 4, y + 32);
+    this.drawBlockLabels(ctx, "HA", ["A", "B"], ["S", "C"]);
   }
 }
