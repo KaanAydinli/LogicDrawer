@@ -128,7 +128,7 @@ video {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   color: var(--fg-0);
   font-size: 16px;
   font-weight: 600;
@@ -138,13 +138,11 @@ video {
 .brand-mark {
   width: 22px;
   height: 22px;
-  fill: currentColor;
+  fill: none;
   stroke: currentColor;
-  stroke-width: 2.2;
+  stroke-width: 1.7;
   stroke-linecap: round;
-}
-.brand-mark path:first-child {
-  stroke: none;
+  stroke-linejoin: round;
 }
 .nav-links {
   display: flex;

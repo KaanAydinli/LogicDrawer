@@ -328,7 +328,7 @@ select:focus {
 .logo {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   padding-right: 12px;
   border-right: 1px solid var(--line);
   color: var(--fg-0);
@@ -341,13 +341,11 @@ select:focus {
 .brand-mark {
   width: 20px;
   height: 20px;
-  fill: currentColor;
+  fill: none;
   stroke: currentColor;
-  stroke-width: 2.2;
+  stroke-width: 1.7;
   stroke-linecap: round;
-}
-.brand-mark path:first-child {
-  stroke: none;
+  stroke-linejoin: round;
 }
 
 .menubar {
