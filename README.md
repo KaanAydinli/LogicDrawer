@@ -2,7 +2,7 @@
 
 ![A 4-bit up counter in the LogicDrawer editor](public/images/LogicDrawerImg.png)
 
-Design and simulate digital logic circuits in the browser. Try it at [logicdrawer.app](https://logicdrawer.app/).
+Design and simulate digital logic circuits in the browser.
 
 ## Features
 
