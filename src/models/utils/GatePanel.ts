@@ -86,7 +86,8 @@ export class GatePanel {
     if (
       component.type !== "toggle" &&
       component.type !== "button" &&
-      component.type !== "light-bulb"
+      component.type !== "light-bulb" &&
+      component.type !== "text"
     ) {
       htmlContent += `
           <div class="property-group">

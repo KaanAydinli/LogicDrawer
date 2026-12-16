@@ -1,7 +1,13 @@
 import { Component, Point } from "../Component";
-import { FONT_SANS, viewTransform } from "../../ui/canvasText";
+import { FONT_SANS, drawCenteredText, viewTransform } from "../../ui/canvasText";
 
+const LINE_HEIGHT = 1.2;
+const FRAME_PADDING = 5;
+
+/** A text label. `position` is the center of the text, not its top-left corner. */
 export class Text extends Component {
+  private static readonly measureContext = document.createElement("canvas").getContext("2d")!;
+
   private text: string;
   private fontSize: number;
   private fontFamily: string;
@@ -10,6 +16,7 @@ export class Text extends Component {
   private dragOffset: Point = { x: 0, y: 0 };
   private isEditing = false;
   private editor: HTMLTextAreaElement | null = null;
+  private onEditorClosed: (() => void) | null = null;
   private attachedTo: Component | null = null;
   private relativeOffset: Point = { x: 0, y: 0 };
   private snapDistance = 20;
@@ -27,32 +34,42 @@ export class Text extends Component {
     this.fontFamily = fontFamily;
     this.color = color;
 
-    const textWidth = this.calculateTextWidth();
-    this.size = {
-      width: textWidth,
-      height: fontSize * 1.2,
-    };
+    this.updateSize();
   }
   detachFromComponent(): void {
     this.attachedTo = null;
   }
   attachToComponent(component: Component): void {
     this.attachedTo = component;
+    this.syncAttachment();
+  }
 
+  /** Keep the current distance to the attached component, e.g. after the label was dragged. */
+  syncAttachment(): void {
+    if (!this.attachedTo) return;
     this.relativeOffset = {
-      x: this.position.x - component.position.x,
-      y: this.position.y - component.position.y,
+      x: this.position.x - this.attachedTo.position.x,
+      y: this.position.y - this.attachedTo.position.y,
     };
   }
 
-  private calculateTextWidth(): number {
-    const canvas = document.createElement("canvas");
-    const context = canvas.getContext("2d");
-    if (!context) return this.text.length * this.fontSize * 0.6;
+  private get lines(): string[] {
+    return this.text.trimEnd().split("\n");
+  }
 
-    context.font = `${this.fontSize}px ${this.fontFamily}`;
-    const metrics = context.measureText(this.text);
-    return metrics.width;
+  private get font(): string {
+    return `${this.fontSize}px ${this.fontFamily}`;
+  }
+
+  /** Fit the size to the text. `position` is the center of that box. */
+  private updateSize(ctx = Text.measureContext): void {
+    ctx.save();
+    ctx.font = this.font;
+    this.size = {
+      width: Math.max(...this.lines.map(line => ctx.measureText(line).width)),
+      height: this.lines.length * this.fontSize * LINE_HEIGHT,
+    };
+    ctx.restore();
   }
 
   evaluate(): void {}
@@ -60,94 +77,138 @@ export class Text extends Component {
   draw(ctx: CanvasRenderingContext2D): void {
     if (this.isEditing) return;
 
+    // Measured on every draw: the webfont may load after the text was created.
+    this.updateSize(ctx);
+
     ctx.save();
-
-    ctx.font = `${this.fontSize}px ${this.fontFamily}`;
+    ctx.font = this.font;
     ctx.fillStyle = this.color;
-    ctx.textBaseline = "middle";
 
-    ctx.fillText(this.text, this.position.x, this.position.y);
+    const lineHeight = this.fontSize * LINE_HEIGHT;
+    const firstLineY = this.position.y - this.size.height / 2 + lineHeight / 2;
+    this.lines.forEach((line, index) => {
+      drawCenteredText(ctx, line, this.position.x, firstLineY + index * lineHeight);
+    });
 
     if (this.selected) {
+      const box = this.getFrame();
       ctx.strokeStyle = "#e0e0e0";
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.5;
       ctx.setLineDash([5, 3]);
-      ctx.strokeRect(
-        this.position.x - 40,
-        this.position.y - this.size.height / 2 - 5,
-        this.size.width + 10,
-        this.size.height + 10
-      );
+      ctx.strokeRect(box.x, box.y, box.width, box.height);
     }
 
     ctx.restore();
   }
 
-  onDoubleClick(point: Point, canvas: HTMLCanvasElement): void {
-    if (this.containsPoint(point) && !this.isEditing) {
-      this.showEditor(canvas);
-    }
+  getBoundingBox(): { x: number; y: number; width: number; height: number } {
+    return {
+      x: this.position.x - this.size.width / 2,
+      y: this.position.y - this.size.height / 2,
+      width: this.size.width,
+      height: this.size.height,
+    };
   }
 
-  private showEditor(canvas: HTMLCanvasElement): void {
-    const { scale, offsetX, offsetY } = viewTransform(canvas);
-
-    const canvasRect = canvas.getBoundingClientRect();
-
-    const viewportX = canvasRect.left + (this.position.x * scale + offsetX);
-    const viewportY = canvasRect.top + (this.position.y * scale + offsetY);
-
-    this.editor = document.createElement("textarea");
-    this.editor.value = this.text;
-
-    this.editor.style.position = "fixed";
-    this.editor.style.left = `${viewportX}px`;
-    this.editor.style.top = `${viewportY - (this.size.height * scale) / 2}px`;
-
-    this.editor.style.width = `${(this.size.width + 20) * scale}px`;
-    this.editor.style.height = `${(this.size.height + 10) * scale}px`;
-    this.editor.style.fontSize = `${this.fontSize * scale}px`;
-
-    this.editor.className = "canvas-inline-editor";
-    this.editor.style.resize = "none";
-    this.editor.style.overflow = "hidden";
-    this.editor.style.padding = "2px";
-    this.editor.style.margin = "0";
-    this.editor.style.zIndex = "1000";
-    this.editor.style.fontFamily = this.fontFamily;
-    this.editor.style.textAlign = "left";
-    this.editor.style.transform = "translateX(-50%)";
-
-    document.body.appendChild(this.editor);
-
-    this.editor.select();
-    this.editor.focus();
-
-    this.isEditing = true;
-
-    this.editor.addEventListener("blur", () => this.completeEditing());
-  }
-
-  private completeEditing(): void {
-    if (this.isEditing && this.editor) {
-      this.setText(this.editor.value);
-
-      document.body.removeChild(this.editor);
-
-      this.editor = null;
-      this.isEditing = false;
-    }
+  /** Bounding box plus padding: the selection outline and the clickable area. */
+  private getFrame(): { x: number; y: number; width: number; height: number } {
+    const box = this.getBoundingBox();
+    return {
+      x: box.x - FRAME_PADDING,
+      y: box.y - FRAME_PADDING,
+      width: box.width + FRAME_PADDING * 2,
+      height: box.height + FRAME_PADDING * 2,
+    };
   }
 
   containsPoint(point: Point): boolean {
-    const halfWidth = this.size.width / 2;
-
+    const frame = this.getFrame();
     return (
-      point.x >= this.position.x - halfWidth &&
-      point.x <= this.position.x + halfWidth &&
-      point.y >= this.position.y - this.size.height / 2 &&
-      point.y <= this.position.y + this.size.height / 2
+      point.x >= frame.x &&
+      point.x <= frame.x + frame.width &&
+      point.y >= frame.y &&
+      point.y <= frame.y + frame.height
     );
+  }
+
+  /** `onDone` runs after the editor closes, so the caller can redraw. */
+  onDoubleClick(point: Point, canvas: HTMLCanvasElement, onDone?: () => void): void {
+    if (this.containsPoint(point) && !this.isEditing) {
+      this.showEditor(canvas, onDone);
+    }
+  }
+
+  private showEditor(canvas: HTMLCanvasElement, onDone?: () => void): void {
+    const { scale, offsetX, offsetY } = viewTransform(canvas);
+    const canvasRect = canvas.getBoundingClientRect();
+    const editor = document.createElement("textarea");
+
+    editor.value = this.text;
+    editor.className = "canvas-inline-editor";
+    Object.assign(editor.style, {
+      position: "fixed",
+      left: `${canvasRect.left + this.position.x * scale + offsetX}px`,
+      top: `${canvasRect.top + this.position.y * scale + offsetY}px`,
+      transform: "translate(-50%, -50%)",
+      minHeight: "0",
+      padding: "0",
+      margin: "0",
+      resize: "none",
+      overflow: "hidden",
+      whiteSpace: "pre",
+      textAlign: "center",
+      fontFamily: this.fontFamily,
+      fontSize: `${this.fontSize * scale}px`,
+      lineHeight: `${this.fontSize * LINE_HEIGHT * scale}px`,
+      zIndex: "1000",
+    });
+
+    const fit = () => {
+      const context = Text.measureContext;
+      context.font = this.font;
+      const lines = editor.value.split("\n");
+      const width = Math.max(24, ...lines.map(line => context.measureText(line).width));
+      // 2px for the border, the rest is room for the caret.
+      editor.style.width = `${(width + FRAME_PADDING * 2) * scale + 2}px`;
+      editor.style.height = `${lines.length * this.fontSize * LINE_HEIGHT * scale + 2}px`;
+    };
+    fit();
+
+    editor.addEventListener("input", fit);
+    editor.addEventListener("keydown", event => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        this.closeEditor(true);
+      } else if (event.key === "Escape") {
+        event.stopPropagation();
+        this.closeEditor(false);
+      }
+    });
+    editor.addEventListener("blur", () => this.closeEditor(true));
+
+    document.body.appendChild(editor);
+    this.editor = editor;
+    this.onEditorClosed = onDone ?? null;
+    this.isEditing = true;
+
+    editor.select();
+    editor.focus();
+  }
+
+  private closeEditor(save: boolean): void {
+    const editor = this.editor;
+    if (!editor) return;
+
+    // Cleared first: removing the textarea fires its blur handler.
+    this.editor = null;
+    this.isEditing = false;
+
+    // An empty text would be invisible and impossible to select.
+    if (save && editor.value.trim()) this.setText(editor.value.trimEnd());
+    editor.remove();
+
+    this.onEditorClosed?.();
+    this.onEditorClosed = null;
   }
 
   startDrag(point: Point): void {
@@ -162,7 +223,7 @@ export class Text extends Component {
 
   setText(text: string): void {
     this.text = text;
-    this.size.width = this.calculateTextWidth();
+    this.updateSize();
   }
 
   getText(): string {
@@ -171,8 +232,7 @@ export class Text extends Component {
 
   setFontSize(size: number): void {
     this.fontSize = size;
-    this.size.height = size * 1.2;
-    this.size.width = this.calculateTextWidth();
+    this.updateSize();
   }
 
   setColor(color: string): void {
@@ -263,7 +323,7 @@ export class Text extends Component {
     super.setState(state);
 
     if (state.text !== undefined) {
-      this.setText(state.text);
+      this.text = state.text;
     }
     if (state.fontSize !== undefined) {
       this.fontSize = state.fontSize;
@@ -277,12 +337,9 @@ export class Text extends Component {
     if (state.relativeOffset) {
       this.relativeOffset = state.relativeOffset;
     }
+    this.updateSize();
   }
   cancelEditing(): void {
-    if (this.isEditing && this.editor) {
-      document.body.removeChild(this.editor);
-      this.editor = null;
-      this.isEditing = false;
-    }
+    this.closeEditor(false);
   }
 }

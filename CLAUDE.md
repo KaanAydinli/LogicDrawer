@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-LogicDrawer is a web-based interactive digital logic circuit designer and simulator with advanced AI-powered features. **Version 1.2.0** (actively developed).
+LogicDrawer is a web-based interactive digital logic circuit designer and simulator with advanced AI-powered features. **Version 1.2.1** (actively developed).
 
 **Core Components**:
 
@@ -108,7 +108,7 @@ LogicDrawer uses an **object-oriented component-based architecture** where all c
    - `src/main.ts` (~2335 lines): Application initialization, event handlers, UI controllers
    - Sets up CircuitBoard, AIAgent, authentication, repository
    - Manages toolbar, gate panel, AI chat interface
-   - Handles file import/export (JSON, Verilog, PNG)
+   - Handles file import (JSON, Verilog) and export (JSON, PNG)
 
 ### AI Integration
 
@@ -245,7 +245,6 @@ Simulation happens in `CircuitBoard.simulate()`:
 
 - Parse Verilog HDL module definitions
 - Convert to LogicDrawer component graph
-- Export circuits to Verilog format
 
 ### Testing Strategy
 

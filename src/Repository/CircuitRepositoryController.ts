@@ -29,6 +29,7 @@ export interface CircuitEntry {
   tags?: string[];
   verilogCode: string;
   likes: number;
+  likedBy?: string[];
   downloads: number;
   comments: Comment[];
   thumbnailUrl?: string;
@@ -48,7 +49,7 @@ export interface CircuitRepositoryService {
       "id" | "dateCreated" | "dateModified" | "likes" | "downloads" | "comments"
     >
   ): Promise<CircuitEntry>;
-  likeCircuit(id: string): Promise<void>;
+  setCircuitLiked(id: string, liked: boolean): Promise<number>;
   downloadCircuit(id: string): Promise<string>;
   addComment(circuitId: string, comment: Omit<Comment, "id" | "date" | "likes">): Promise<Comment>;
   deleteCircuit(id: string): Promise<void>;
@@ -97,8 +98,10 @@ export function createRepositoryUI(): HTMLElement {
         </div>
 
         <div class="circuit-detail" id="circuit-detail" style="display: none;">
-          <button class="back-button" id="back-to-grid-btn">${icons.back} All circuits</button>
-          <div class="circuit-detail-container" id="detail-container"></div>
+          <div class="circuit-detail-container">
+            <button class="back-button" id="back-to-grid-btn">${icons.back} All circuits</button>
+            <div id="detail-container"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -422,7 +425,7 @@ export class CircuitRepositoryController {
             <span>${escapeHtml(username)}</span>
           </div>
           <div class="circuit-stats">
-            <div class="circuit-stat" title="Likes">${icons.heart} ${circuit.likes || 0}</div>
+            <div class="circuit-stat${this.isLiked(circuit) ? " liked" : ""}" title="Likes">${icons.heart} ${circuit.likes || 0}</div>
             <div class="circuit-stat" title="Downloads">${icons.download} ${circuit.downloads || 0}</div>
           </div>
         </div>
@@ -509,7 +512,7 @@ export class CircuitRepositoryController {
       (typeof circuit.userId === "object" && circuit.userId?._id === this.currentUserId) ||
       circuit.userId === this.currentUserId;
 
-    const isLiked = false;
+    const isLiked = this.isLiked(circuit);
 
     const isPublic = circuit.isPublic || false;
 
@@ -525,7 +528,7 @@ export class CircuitRepositoryController {
           ${isOwner ? `<button class="btn btn-danger" id="delete-circuit-btn">Delete</button>` : ""}
           ${isOwner ? `<button id="public-toggle-btn" class="btn">${isPublic ? "Make private" : "Make public"}</button>` : ""}
           ${isOwner ? `<button id="share-circuit-btn" class="btn">Share</button>` : ""}
-          <button class="btn ${isLiked ? "liked" : ""}" id="like-circuit-btn">${icons.heart} ${circuit.likes || 0}</button>
+          <button class="btn${isLiked ? " liked" : ""}" id="like-circuit-btn" aria-pressed="${isLiked}" title="${isLiked ? "Unlike" : "Like"}">${icons.heart} ${circuit.likes || 0}</button>
           <button class="btn" id="download-circuit-btn">Download</button>
           <button class="btn btn-primary" id="use-circuit-btn">Open in editor</button>
         </div>
@@ -595,7 +598,7 @@ export class CircuitRepositoryController {
 
     const likeBtn = document.getElementById("like-circuit-btn");
     if (likeBtn) {
-      likeBtn.addEventListener("click", () => this.likeCircuit(circuit.id));
+      likeBtn.addEventListener("click", () => this.toggleLike(circuit));
     }
 
     const publicToggleBtn = document.getElementById("public-toggle-btn");
@@ -825,33 +828,53 @@ export class CircuitRepositoryController {
       notify("Failed to load circuit. Please try again.");
     }
   }
-  private async downloadCircuit(circuit: CircuitEntry): Promise<void> {
-    try {
-      await this.circuitService.downloadCircuit(circuit.id);
+  /** Download in the same format as File → Download JSON, so the editor can open it again. */
+  private downloadCircuit(circuit: CircuitEntry): void {
+    const data = {
+      components: circuit.components.map(({ id, type, state }) => ({ id, type, state })),
+      wires: circuit.wires.map(wire => ({
+        id: wire.id,
+        fromComponentId: wire.start?.componentId,
+        fromPortId: wire.start?.portId,
+        toComponentId: wire.end?.componentId,
+        toPortId: wire.end?.portId,
+      })),
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
 
-      const blob = new Blob([circuit.verilogCode], { type: "text/plain" });
-      const url = URL.createObjectURL(blob);
-
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${circuit.name.replace(/\s+/g, "_")}.v`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    } catch (error) {
-      Logger.error("Download failed:", error);
-      notify("Failed to download circuit. Please try again.");
-    }
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${(circuit.name || "circuit").trim().replace(/\s+/g, "_")}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   }
 
-  private async likeCircuit(circuitId: string): Promise<void> {
-    try {
-      await this.circuitService.likeCircuit(circuitId);
+  private isLiked(circuit: CircuitEntry): boolean {
+    return (circuit.likedBy ?? []).includes(this.currentUserId);
+  }
 
-      this.viewCircuitDetails(circuitId);
+  private async toggleLike(circuit: CircuitEntry): Promise<void> {
+    const button = document.getElementById("like-circuit-btn") as HTMLButtonElement | null;
+    if (button) button.disabled = true;
+
+    const liked = !this.isLiked(circuit);
+    try {
+      const likes = await this.circuitService.setCircuitLiked(circuit.id, liked);
+      const others = (circuit.likedBy ?? []).filter(id => id !== this.currentUserId);
+      const likedBy = liked ? [...others, this.currentUserId] : others;
+
+      Object.assign(circuit, { likes, likedBy });
+      const listed = this.currentCircuits.find(c => c.id === circuit.id);
+      if (listed) Object.assign(listed, { likes, likedBy });
+      this.renderCircuitGrid();
+      if (this.selectedCircuitId === circuit.id) this.renderCircuitDetail(circuit);
     } catch (error) {
       Logger.error("Like operation failed:", error);
+      notify("Failed to update the like. Try again.", "error");
+      if (button) button.disabled = false;
     }
   }
 

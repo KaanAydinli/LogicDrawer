@@ -161,6 +161,15 @@ svg {
   opacity: 0.45;
   cursor: not-allowed;
 }
+.btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .btn-primary {
   background: var(--accent);
   border-color: transparent;
@@ -842,6 +851,13 @@ select:focus {
 
 .properties-body {
   padding: 6px 0;
+}
+/* Text has no properties, only actions. */
+.properties-body:not(:has(*)) {
+  display: none;
+}
+.properties-body:not(:has(*)) + .properties-actions {
+  border-top: 0;
 }
 
 .property-group {
@@ -2176,6 +2192,10 @@ body.theme-light .verilog-preprocessor {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.liked svg {
+  fill: var(--danger);
+  stroke: var(--danger);
+}
 .circuit-badge {
   position: absolute;
   top: 8px;
@@ -2197,15 +2217,24 @@ body.theme-light .verilog-preprocessor {
   background: var(--bg-1);
 }
 .back-button {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   height: 28px;
-  margin-bottom: 14px;
-  padding: 0 8px 0 4px;
+  margin: 0 0 14px -8px;
+  padding: 0 10px 0 8px;
   border-radius: var(--radius);
   color: var(--fg-1);
   font-size: var(--text-sm);
+}
+.back-button svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .back-button:hover {
   background: var(--bg-4);

@@ -178,45 +178,37 @@ router.put("/:id/visibility", async (req: AuthRequest, res) => {
 });
 
 /**
- * Like a circuit.
+ * Like (POST) or unlike (DELETE) a circuit. Both are idempotent: each user counts once.
  */
-router.post("/:id/like", async (req: AuthRequest, res) => {
+const setLiked = (liked: boolean) => async (req: AuthRequest, res: express.Response) => {
   try {
-    const circuitId = req.params.id;
     const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ error: "User not authenticated" });
+    }
 
-    const circuit = await Circuit.findById(circuitId);
+    const change = { likedBy: new mongoose.Types.ObjectId(userId) };
+    const circuit = await Circuit.findByIdAndUpdate(
+      req.params.id,
+      liked ? { $addToSet: change } : { $pull: change },
+      { new: true }
+    );
 
     if (!circuit) {
       return res.status(404).json({ error: "Circuit not found" });
     }
 
-    if (!circuit.likedBy) {
-      circuit.likedBy = [];
-    }
+    const likes = circuit.likedBy.length;
+    await Circuit.updateOne({ _id: circuit._id }, { likes });
 
-    if (!userId) {
-      return res.status(401).json({ error: "User not authenticated" });
-    }
-
-    const userIdStr = userId.toString();
-    if (circuit.likedBy.some(id => id.toString() === userIdStr)) {
-      return res.status(400).json({ error: "You have already liked this circuit" });
-    }
-
-    circuit.likedBy.push(new mongoose.Types.ObjectId(userId));
-    circuit.likes = circuit.likedBy.length;
-
-    await circuit.save();
-
-    res.json({
-      message: "Circuit liked successfully",
-      likes: circuit.likes,
-    });
+    res.json({ liked, likes });
   } catch (error) {
-    res.status(500).json({ error: "Failed to like circuit" });
+    res.status(500).json({ error: `Failed to ${liked ? "like" : "unlike"} circuit` });
   }
-});
+};
+
+router.post("/:id/like", setLiked(true));
+router.delete("/:id/like", setLiked(false));
 
 /**
  * Download a circuit.

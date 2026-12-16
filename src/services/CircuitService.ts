@@ -175,19 +175,22 @@ export class CircuitService {
     }
   }
 
-  async likeCircuit(id: string): Promise<void> {
+  /** Like or unlike a circuit; returns its new like count. */
+  async setCircuitLiked(id: string, liked: boolean): Promise<number> {
     try {
       const response = await fetch(`${this.API_BASE_URL}/circuits/${id}/like`, {
-        method: 'POST',
+        method: liked ? 'POST' : 'DELETE',
         headers: this.getAuthHeaders(),
          credentials: 'include'
       });
       
       if (!response.ok) {
-        throw new Error('Failed to like circuit');
+        throw new Error(`Failed to ${liked ? 'like' : 'unlike'} circuit`);
       }
+
+      return (await response.json()).likes;
     } catch (error) {
-      Logger.error('Error liking circuit:', error);
+      Logger.error('Error updating like:', error);
       throw error;
     }
   }

@@ -160,11 +160,8 @@ export class CircuitBoard {
 
     for (const component of this.components) {
       if (component.type === "text" && component.containsPoint(mousePos)) {
-        const textComponent = component as Text;
-        if (typeof textComponent.onDoubleClick === "function") {
-          textComponent.onDoubleClick(mousePos, this.canvas);
-          this.draw();
-        }
+        (component as Text).onDoubleClick(mousePos, this.canvas, () => this.draw());
+        this.draw();
         return;
       }
       if (component.type === "clock" && component.containsPoint(mousePos)) {
@@ -238,10 +235,6 @@ export class CircuitBoard {
         if (file) this.loadFromFile(file);
       };
       input.click();
-    } else if (modifierPressed && event.key === "e") {
-      event.preventDefault();
-      const verilogCode = this.extractVerilog();
-      this.saveVerilogToFile(verilogCode);
     } else if (event.altKey && event.key === "s") {
       event.preventDefault();
       this.takeScreenshot();
@@ -1311,261 +1304,6 @@ export class CircuitBoard {
     Logger.log("Redirection completed.");
   }
 
-  public extractVerilog(): string {
-    if (this.components.length === 0) {
-      return "// Empty circuit";
-    }
-
-    const inputs: Component[] = [];
-    const outputs: Component[] = [];
-    const gates: Component[] = [];
-    const wires = new Map<string, string>();
-    const wireConnections = new Map<string, string[]>();
-    let internalWireCount = 0;
-
-    const directOutputConnections = new Map<string, string>();
-
-    for (const comp of this.components) {
-      if (
-        comp.type === "toggle" ||
-        comp.type === "button" ||
-        comp.type === "constant0" ||
-        comp.type === "constant1" ||
-        comp.type === "clock"
-      ) {
-        inputs.push(comp);
-
-        if (comp.outputs.length > 0) {
-          const wireName = this.getWireNameForComponent(comp);
-          wires.set(comp.outputs[0].id, wireName);
-        }
-      } else if (comp.type === "light-bulb" || comp.type === "hex") {
-        outputs.push(comp);
-      } else if (comp.type !== "text" && comp.type !== "state") {
-        gates.push(comp);
-      }
-    }
-
-    for (const wire of this.wires) {
-      if (!wire.from || !wire.to) continue;
-
-      if (
-        (wire.to.component.type === "light-bulb" || wire.to.component.type === "hex") &&
-        wire.from.component.type !== "toggle" &&
-        wire.from.component.type !== "button" &&
-        wire.from.component.type !== "constant0" &&
-        wire.from.component.type !== "constant1" &&
-        wire.from.component.type !== "clock"
-      ) {
-        directOutputConnections.set(wire.from.id, this.getWireNameForComponent(wire.to.component));
-      }
-    }
-
-    for (const wire of this.wires) {
-      if (!wire.from || !wire.to) continue;
-
-      let sourceWireName = wires.get(wire.from.id);
-
-      if (!sourceWireName) {
-        if (directOutputConnections.has(wire.from.id)) {
-          sourceWireName = directOutputConnections.get(wire.from.id)!;
-        } else if (
-          wire.from.component.type === "toggle" ||
-          wire.from.component.type === "button" ||
-          wire.from.component.type === "clock"
-        ) {
-          sourceWireName = this.getWireNameForComponent(wire.from.component);
-        } else {
-          sourceWireName = `w${internalWireCount++}`;
-        }
-
-        wires.set(wire.from.id, sourceWireName);
-      }
-
-      if (wire.to.component.type === "light-bulb" || wire.to.component.type === "hex") {
-        const outputName = this.getWireNameForComponent(wire.to.component);
-        wires.set(wire.to.id, outputName);
-
-        if (!wireConnections.has(outputName)) {
-          wireConnections.set(outputName, [sourceWireName]);
-        } else {
-          wireConnections.get(outputName)!.push(sourceWireName);
-        }
-      } else {
-        if (!wireConnections.has(wire.to.id)) {
-          wireConnections.set(wire.to.id, [sourceWireName]);
-        } else {
-          wireConnections.get(wire.to.id)!.push(sourceWireName);
-        }
-      }
-    }
-
-    let moduleCode = "";
-
-    const moduleName = `circuit_${new Date().getTime().toString(36)}`;
-
-    const portNames: string[] = [];
-
-    for (const input of inputs) {
-      const portName = this.getWireNameForComponent(input);
-
-      if (portName !== "1'b0" && portName !== "1'b1") {
-        portNames.push(portName);
-      }
-    }
-
-    for (const output of outputs) {
-      const portName = this.getWireNameForComponent(output);
-      portNames.push(portName);
-    }
-
-    moduleCode += `module ${moduleName}(\n  ${portNames.join(", ")}\n);\n\n`;
-
-    if (inputs.length > 0) {
-      moduleCode += "// Input ports\n";
-      for (const input of inputs) {
-        const portName = this.getWireNameForComponent(input);
-
-        if (portName !== "1'b0" && portName !== "1'b1") {
-          moduleCode += `input ${portName};\n`;
-        }
-      }
-      moduleCode += "\n";
-    }
-
-    if (outputs.length > 0) {
-      moduleCode += "// Output ports\n";
-      for (const output of outputs) {
-        moduleCode += `output ${this.getWireNameForComponent(output)};\n`;
-      }
-      moduleCode += "\n";
-    }
-
-    if (internalWireCount > 0) {
-      moduleCode += "// Internal wires\n";
-      for (let i = 0; i < internalWireCount; i++) {
-        moduleCode += `wire w${i};\n`;
-      }
-      moduleCode += "\n";
-    }
-
-    if (gates.length > 0) {
-      moduleCode += "// Gate instantiations\n";
-      const instanceCount = new Map<string, number>();
-
-      for (const gate of gates) {
-        const gateType = this.mapGateTypeToVerilog(gate.type);
-
-        const instanceNum = instanceCount.get(gateType) || 0;
-        instanceCount.set(gateType, instanceNum + 1);
-        const instanceName = `${gateType}${instanceNum}`;
-
-        let outputSignal = "";
-
-        if (gate.outputs.length > 0) {
-          const outputPortId = gate.outputs[0].id;
-
-          if (directOutputConnections.has(outputPortId)) {
-            outputSignal = directOutputConnections.get(outputPortId)!;
-          } else {
-            outputSignal = wires.get(outputPortId) || `w${internalWireCount++}`;
-            if (!wires.has(outputPortId)) {
-              wires.set(outputPortId, outputSignal);
-            }
-          }
-        }
-
-        const inputs: string[] = [];
-        for (const input of gate.inputs) {
-          const connections = wireConnections.get(input.id);
-          if (connections && connections.length > 0) {
-            inputs.push(connections[0]);
-          } else {
-            inputs.push("1'b0");
-          }
-        }
-
-        moduleCode += this.generateGateInstance(gateType, instanceName, outputSignal, inputs);
-      }
-    }
-
-    moduleCode += "\nendmodule\n";
-
-    return moduleCode;
-  }
-  private generateGateInstance(
-    gateType: string,
-    instanceName: string,
-    output: string,
-    inputs: string[]
-  ): string {
-    if (gateType === "mux") {
-      const dataInputs = inputs.slice(0, inputs.length - 1);
-      const select = inputs[inputs.length - 1];
-      return `${gateType} ${instanceName}(${output}, ${dataInputs.join(", ")}, ${select});\n`;
-    } else if (gateType === "dff") {
-      const d = inputs[0] || "1'b0";
-      const clk = inputs[1] || "1'b0";
-      return `${gateType} ${instanceName}(${output}, ${d}, ${clk});\n`;
-    } else {
-      return `${gateType} ${instanceName}(${output}, ${inputs.join(", ")});\n`;
-    }
-  }
-
-  private mapGateTypeToVerilog(componentType: string): string {
-    switch (componentType) {
-      case "and":
-        return "and";
-      case "or":
-        return "or";
-      case "not":
-        return "not";
-      case "nand":
-        return "nand";
-      case "nor":
-        return "nor";
-      case "xor":
-        return "xor";
-      case "xnor":
-        return "xnor";
-      case "buffer":
-        return "buf";
-      case "mux2":
-        return "mux";
-      case "mux4":
-        return "mux4";
-      case "decoder":
-        return "decoder";
-      case "dflipflop":
-        return "dff";
-      case "dlatch":
-        return "latch";
-      default:
-        return "unknown";
-    }
-  }
-
-  private getWireNameForComponent(component: Component): string {
-    switch (component.type) {
-      case "toggle":
-        return `i_sw_${component.id.slice(-2)}`;
-      case "button":
-        return `i_btn_${component.id.slice(-2)}`;
-      case "constant0":
-        return "1'b0";
-      case "constant1":
-        return "1'b1";
-      case "clock":
-        return `i_clk_${component.id.slice(-2)}`;
-      case "light-bulb":
-        return `o_led_${component.id.slice(-2)}`;
-      case "hex":
-        return `o_hex_${component.id.slice(-2)}`;
-      default:
-        return `sig_${component.id.slice(-4)}`;
-    }
-  }
-
   simulate(): void {
     this.components.forEach(component => {
       if (typeof component.resetInputs === "function") {
@@ -2401,6 +2139,13 @@ export class CircuitBoard {
         }
       });
 
+      // A dragged label keeps its new offset; labels of dragged parts follow them.
+      this.components.forEach(component => {
+        if (!(component instanceof Text)) return;
+        if (this.selectedComponents.includes(component)) component.syncAttachment();
+        else component.update();
+      });
+
       if (didMove && event.type === "mouseup") {
         ActionHistory.saveState(this.exportCircuit());
       }
@@ -3020,19 +2765,6 @@ export class CircuitBoard {
   public saveToFile(filename = "circuit.json"): void {
     const jsonData = this.exportCircuit();
     const blob = new Blob([jsonData], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-
-    URL.revokeObjectURL(url);
-  }
-  public saveVerilogToFile(verilogCode: string, filename = "circuit.v"): void {
-    const blob = new Blob([verilogCode], { type: "text/plain" });
     const url = URL.createObjectURL(blob);
 
     const a = document.createElement("a");

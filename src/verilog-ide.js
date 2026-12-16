@@ -200,24 +200,6 @@ endmodule`;
     }
   });
 
-  document.getElementById("export-code")?.addEventListener("click", function () {
-    if (!window.editor) {
-      notify("Editor not loaded!");
-      return;
-    }
-
-    const verilogCode = window.editor.getValue();
-    const blob = new Blob([verilogCode], { type: "text/plain" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "circuit.v";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  });
-
   document.getElementById("import-code")?.addEventListener("click", function () {
     document.getElementById("verilog-file-input")?.click();
   });
