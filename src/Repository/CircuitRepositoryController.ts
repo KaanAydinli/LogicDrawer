@@ -30,7 +30,6 @@ export interface CircuitEntry {
   verilogCode: string;
   likes: number;
   likedBy?: string[];
-  downloads: number;
   comments: Comment[];
   thumbnailUrl?: string;
   components: any[];
@@ -44,10 +43,7 @@ export interface CircuitRepositoryService {
   getCircuitById(id: string): Promise<CircuitEntry>;
   searchCircuits(query: string): Promise<CircuitEntry[]>;
   uploadCircuit(
-    circuit: Omit<
-      CircuitEntry,
-      "id" | "dateCreated" | "dateModified" | "likes" | "downloads" | "comments"
-    >
+    circuit: Omit<CircuitEntry, "id" | "dateCreated" | "dateModified" | "likes" | "comments">
   ): Promise<CircuitEntry>;
   setCircuitLiked(id: string, liked: boolean): Promise<number>;
   downloadCircuit(id: string): Promise<string>;
@@ -426,7 +422,6 @@ export class CircuitRepositoryController {
           </div>
           <div class="circuit-stats">
             <div class="circuit-stat${this.isLiked(circuit) ? " liked" : ""}" title="Likes">${icons.heart} ${circuit.likes || 0}</div>
-            <div class="circuit-stat" title="Downloads">${icons.download} ${circuit.downloads || 0}</div>
           </div>
         </div>
       </div>
@@ -538,7 +533,6 @@ export class CircuitRepositoryController {
         <span><strong>${escapeHtml(circuit.username || "Unknown")}</strong></span>
         <span>Created ${created}</span>
         <span>Updated ${updated}</span>
-        <span>${circuit.downloads || 0} downloads</span>
         ${isOwner ? `<span>${isPublic ? "Public" : "Private"}</span>` : ""}
       </div>
 

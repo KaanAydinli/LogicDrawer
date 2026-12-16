@@ -154,7 +154,7 @@ export class CircuitService {
   }
 
   async uploadCircuit(
-    circuit: Omit<CircuitEntry, "id" | "dateCreated" | "dateModified" | "likes" | "downloads" | "comments">
+    circuit: Omit<CircuitEntry, "id" | "dateCreated" | "dateModified" | "likes" | "comments">
   ): Promise<CircuitEntry> {
     try {
       const response = await fetch(`${this.API_BASE_URL}/circuits`, {
